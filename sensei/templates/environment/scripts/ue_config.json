@@ -1,0 +1,8 @@
+{
+  "_help": "Unreal settings for this environment, read by env_config.py and every script in this folder. Replace each <...> value before phase 9 (the scripts stop with a message while one is left). ue_project: the .uproject, absolute or relative to this environment's folder, e.g. UEMyEnv/UEMyEnv.uproject. level: the main level the scripts build, guard and render, as an Unreal path (/Game/MyEnv/Maps/L_MyEnv) or a bare map name (it then lives in <content_root>/Maps); the pilot level is the same name plus _Pilot. Optional, leave empty for the default: content_root (where assets go, default /Game/<environment id in PascalCase>), engine_root (default the UE_ROOT variable, else the engine the .uproject names under C:/Program Files/Epic Games), name_prefix (the <env> part of object names, default the environment id with - turned into _). Settings such as level_layout, asset_zoo and ue_nanite are not here: they are read from brief.md's Settings overrides (defaults in sensei/pipeline/settings.md).",
+  "ue_project": "<UEProjectName/UEProjectName.uproject>",
+  "level": "<L_LevelName>",
+  "content_root": "",
+  "engine_root": "",
+  "name_prefix": ""
+}

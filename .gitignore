@@ -1,0 +1,51 @@
+# Blender backups and autosaves
+*.blend1
+*.blend2
+*.blend@
+*.autosave.blend
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+.venv/
+
+# Local-only settings and OS files
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secrets never belong in the repo
+.env
+*.key
+
+# Render queue lock and background-render snapshots
+.render.lock
+environments/*/renders/_jobs/
+
+# Local ML environments
+.venv-seg/
+
+# Unreal projects inside environments: caches and builds are rebuildable
+environments/*/*UE/DerivedDataCache/
+environments/*/*UE/Intermediate/
+environments/*/*UE/Saved/
+environments/*/*UE/Binaries/
+environments/*/*UE/.vs/
+
+# Unreal projects named UE<Name>
+environments/*/UE*/DerivedDataCache/
+environments/*/UE*/Intermediate/
+environments/*/UE*/Saved/
+environments/*/UE*/Binaries/
+
+# Marso Unreal plugin copies inside the Unreal projects: built output only
+# (source: https://github.com/mxr-software/virtuoso-add-on-unreal-engine)
+environments/*/*/Plugins/*/Binaries/
+environments/*/*/Plugins/*/Intermediate/
+
+# Add-on installer downloads
+/Marso_v*.zip
+
+# scripts/check_public.py: your private terms, never published
+.private-terms.txt

@@ -1,0 +1,2206 @@
+{
+  "title": "Sensei Environment Workflow",
+  "about": "Single source of truth for the workflow skill tree. Edit this file, then run: python sensei/scripts/build_workflow_graph.py",
+  "ais": {
+    "user": {
+      "label": "You",
+      "color": "#ffc444"
+    },
+    "claude": {
+      "label": "Claude",
+      "color": "#ff6144"
+    },
+    "marso": {
+      "label": "Marso",
+      "color": "#f46692"
+    },
+    "tripo": {
+      "label": "Tripo",
+      "color": "#7bd389"
+    },
+    "blender": {
+      "label": "Blender",
+      "color": "#6cb4ee"
+    },
+    "unreal": {
+      "label": "Unreal",
+      "color": "#aaaaaa"
+    },
+    "image_ai": {
+      "label": "Image AI",
+      "color": "#c792ea"
+    },
+    "gen3d": {
+      "label": "Other 3D generator",
+      "color": "#5fd3c4"
+    }
+  },
+  "nodes": [
+    {
+      "id": "idea",
+      "phase": "0",
+      "title": "Your idea",
+      "ai": "user",
+      "entry": true,
+      "badge": "Start here",
+      "caption": "What place are we building?",
+      "x": 0,
+      "y": 276,
+      "detail": "Your idea for a place: a room, building, street, landscape or set. You never need to open Blender. Your word comes first: an instruction from you overrides any step, check or rule, and your own changes are never touched.",
+      "link": "../AGENTS.md",
+      "steps": [
+        "Describe the place: what it is, its era, condition and mood.",
+        "Share any images you already have.",
+        "Say what else you want, like extra cameras or Unreal."
+      ],
+      "glyph": {
+        "big": "Idea",
+        "small": "what are we building?"
+      }
+    },
+    {
+      "id": "brief",
+      "phase": "0",
+      "title": "Brief",
+      "ai": "claude",
+      "caption": "Size, layout and cameras",
+      "x": 300,
+      "y": 290,
+      "glyph": {
+        "big": "brief.md",
+        "small": "what the reference shows"
+      },
+      "detail": "Claude sets up the project and notes any settings that differ from the usual. Once the reference image is chosen, it describes the place, its real size and its main parts.",
+      "link": "PIPELINE.md",
+      "steps": [
+        "Set up the environment's folder.",
+        "Note settings that differ from the defaults.",
+        "Once the image is chosen: describe it and estimate real sizes, marking which are guesses."
+      ]
+    },
+    {
+      "id": "reference",
+      "phase": "0",
+      "title": "Reference image",
+      "ai": "marso",
+      "caption": "The image the scene must match",
+      "x": 540,
+      "y": 290,
+      "img": "reference.jpg",
+      "detail": "The one image the scene has to match: yours, or a generated one you pick.",
+      "settings": [
+        "reference_source",
+        "image_generator",
+        "style",
+        "use_marso"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Your own image, if you have one.",
+        "Otherwise a few generated options, and you pick one.",
+        "Every later check compares against it."
+      ],
+      "modes": {
+        "no-marso": {
+          "ai": "image_ai",
+          "detail": "The one image the scene has to match: yours, or one made with any image AI that you pick.",
+          "steps": [
+            "Your own image, if you have one.",
+            "Otherwise a few options from an image AI, and you pick one.",
+            "Every later check compares against it."
+          ]
+        }
+      }
+    },
+    {
+      "id": "adopt_scene",
+      "phase": "0",
+      "title": "Existing Blender scene",
+      "ai": "blender",
+      "caption": "Its render becomes the target",
+      "x": 540,
+      "y": 520,
+      "glyph": {
+        "big": "Scene",
+        "small": "your scene → the target"
+      },
+      "detail": "Start from a Blender scene you already have. A render of it becomes the target, and the scene is checked and repaired rather than rebuilt.",
+      "settings": [
+        "reference_source"
+      ],
+      "link": "PIPELINE.md#0b-adopting-an-existing-blender-scene--reference_source-blender-scene",
+      "steps": [
+        "Work on a copy; your original stays untouched.",
+        "You pick the camera; its render becomes the target.",
+        "List everything in the scene.",
+        "Each stage checks and fixes instead of building.",
+        "New objects are made from renders of the scene's own objects."
+      ]
+    },
+    {
+      "id": "kit_first",
+      "phase": "K",
+      "title": "Kit-first: modular kit",
+      "ai": "blender",
+      "caption": "A library of parts, not one scene",
+      "x": 540,
+      "y": 750,
+      "glyph": {
+        "big": "Kit",
+        "small": "guide images → modular parts"
+      },
+      "detail": "Build a library of modular parts instead of matching one image. Your images are only a guide. Only when you ask for it.",
+      "settings": [
+        "goal",
+        "review_mode",
+        "library_reuse"
+      ],
+      "link": "PIPELINE.md#kit-first-modular-assets-as-the-goal--goal-kit-first",
+      "steps": [
+        "Guide images and a short kit brief; you approve.",
+        "Plan the parts in rounds of 10–20.",
+        {
+          "t": "Each round",
+          "s": [
+            "Model the parts; you approve.",
+            "Texture them.",
+            "Assemble an example from the parts; you approve.",
+            "Save the kit to the library."
+          ]
+        },
+        "Light the plain assembly before fine-tuning parts.",
+        "Give each family of parts a few variants from the start.",
+        "Repeat until the list is done or you stop."
+      ]
+    },
+    {
+      "id": "review_concept",
+      "phase": "0",
+      "title": "Review: the image",
+      "ai": "user",
+      "caption": "You approve the image",
+      "x": 780,
+      "y": 290,
+      "glyph": {
+        "big": "Review",
+        "small": "reference + brief"
+      },
+      "detail": "You approve the image and the brief. After that, they change only if you ask.",
+      "settings": [
+        "review_mode"
+      ],
+      "link": "settings.md",
+      "steps": [
+        "Claude sends the image and brief.",
+        "You approve or ask for changes.",
+        "In never-stop mode, Claude keeps going and folds in your feedback later."
+      ]
+    },
+    {
+      "id": "shell",
+      "phase": "1",
+      "title": "Base layout",
+      "ai": "blender",
+      "caption": "Walls and floors in plain grey",
+      "x": 1260,
+      "y": 290,
+      "img": "shell.jpg",
+      "detail": "Claude builds the main structure in plain grey with scripts: walls, floors, ground and buildings. Plain walls continue past the edges of the picture so the light behaves, and a first light goes in.",
+      "settings": [
+        "coverage",
+        "small_glass"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Build only what the reference shows, at real size.",
+        "Repeated parts are copies of one piece.",
+        "Continue plain walls and ground past the edges of the picture.",
+        "Line up with the reference camera and make a first side-by-side comparison.",
+        "Add a rough main light that matches the reference.",
+        "Run the geometry checks (again at every stage from here on)."
+      ]
+    },
+    {
+      "id": "refcam",
+      "phase": "1",
+      "title": "Reference camera",
+      "ai": "blender",
+      "caption": "Frames the scene like the image",
+      "detail": "A camera that frames the scene exactly like the reference. It never moves again.",
+      "link": "../scripts/blender/reference_compare.py",
+      "x": 1020,
+      "y": 290,
+      "steps": [
+        "Match the image's proportions, the lens and the camera height.",
+        "Line it up with the grey layout, then lock the camera."
+      ],
+      "img": "refcam.jpg"
+    },
+    {
+      "id": "route",
+      "phase": "2",
+      "title": "List objects, pick a method",
+      "ai": "claude",
+      "caption": "Reuse, model or generate",
+      "x": 1500,
+      "y": 290,
+      "detail": "Claude lists every object, counts repeated ones once, reuses what's already in the library, and decides for each of the rest: model it or generate it with AI.",
+      "link": "../AGENTS.md",
+      "settings": [
+        "library_reuse",
+        "small_glass",
+        "use_3d_generation"
+      ],
+      "steps": [
+        "List every object in the reference.",
+        "Repeated objects are made once and copied.",
+        "Reuse library assets that fit.",
+        {
+          "t": "Decide how to build the rest",
+          "s": [
+            "Simple, exact or moving → model it.",
+            "Detailed, soft or organic → generate it.",
+            "Text and flat artwork → model it.",
+            "One object made of many parts → set piece.",
+            "A mix → model the simple part, generate the rest."
+          ]
+        },
+        "Anything to be generated is first looked up in the Marso library.",
+        "Note special materials like glass, lights and metal.",
+        "Write it all into the object list."
+      ],
+      "glyph": {
+        "big": "Route",
+        "small": "model · generate · library"
+      },
+      "modes": {
+        "no-marso": {
+          "steps": [
+            "List every object in the reference.",
+            "Repeated objects are made once and copied.",
+            "Reuse library assets that fit.",
+            {
+              "t": "Decide how to build the rest",
+              "s": [
+                "Simple, exact or moving → model it.",
+                "Detailed, soft or organic → generate it.",
+                "Text and flat artwork → model it.",
+                "One object made of many parts → set piece.",
+                "A mix → model the simple part, generate the rest."
+              ]
+            },
+            "Note special materials like glass, lights and metal.",
+            "Write it all into the object list."
+          ]
+        },
+        "no-gen": {
+          "steps": [
+            "List every object in the reference.",
+            "Repeated objects are made once and copied.",
+            "Reuse library assets that fit.",
+            {
+              "t": "Decide how to build the rest",
+              "s": [
+                "Everything is modelled: nothing is generated in 3D.",
+                "Detailed or organic shapes get extra modelling detail.",
+                "One object made of many parts → set piece."
+              ]
+            },
+            "Anything that would be generated is first looked up in the Marso library.",
+            "Note special materials like glass, lights and metal.",
+            "Write it all into the object list."
+          ],
+          "detail": "List every object, merge repeats, reuse what's already in a library, then model the rest: nothing is generated in 3D."
+        },
+        "no-marso-no-gen": {
+          "steps": [
+            "List every object in the reference.",
+            "Repeated objects are made once and copied.",
+            "Reuse library assets that fit.",
+            {
+              "t": "Decide how to build the rest",
+              "s": [
+                "Everything is modelled: nothing is generated in 3D.",
+                "Detailed or organic shapes get extra modelling detail.",
+                "One object made of many parts → set piece."
+              ]
+            },
+            "Note special materials like glass, lights and metal.",
+            "Write it all into the object list."
+          ]
+        }
+      }
+    },
+    {
+      "id": "blockout",
+      "phase": "2b",
+      "title": "Grey box blockout",
+      "ai": "blender",
+      "caption": "A box of the right size per object",
+      "detail": "Every object goes in as a grey box of its real size. Sizes and positions are fixed now, while changes are still quick.",
+      "x": 1740,
+      "y": 290,
+      "link": "../scripts/blender/proxies.py",
+      "steps": [
+        "A box for every object, at real size.",
+        "Compare with the reference and adjust.",
+        "Check nothing floats or sinks.",
+        "Each box's size becomes the object's target size.",
+        "Lock the layout."
+      ],
+      "img": "blockout.jpg"
+    },
+    {
+      "id": "marso_library",
+      "phase": "2",
+      "title": "Marso Library",
+      "ai": "marso",
+      "caption": "Check before generating",
+      "x": 2240,
+      "y": 20,
+      "glyph": {
+        "big": "Library",
+        "small": ""
+      },
+      "link": "PIPELINE.md#2-decompose--manifest",
+      "settings": [
+        "use_marso",
+        "library_reuse"
+      ],
+      "detail": "Before anything is generated, Claude searches the Marso library. A good match is reused; only what's missing goes on to be generated.",
+      "steps": [
+        "Search the Marso library for every object that would be generated.",
+        "A good match is brought in and checked like a generated model.",
+        "Only what's missing is generated."
+      ],
+      "modes": {
+        "no-marso": {
+          "hidden": true
+        },
+        "no-gen": {
+          "detail": "Nothing is generated, so ready-made models come only from libraries: the project's own and Marso's. A good match is reused; everything else is modelled.",
+          "steps": [
+            "Search the Marso library for every object that would have been generated.",
+            "A good match is imported and checked.",
+            "Everything else is modelled."
+          ]
+        }
+      }
+    },
+    {
+      "id": "proprefs",
+      "phase": "4b",
+      "title": "Prop reference images",
+      "ai": "marso",
+      "caption": "One clean photo per object",
+      "x": 2480,
+      "y": 20,
+      "img": "proprefs.jpg",
+      "detail": "A clean photo of each object that will be generated, in the style of the reference. Bad photos are made again before any 3D work.",
+      "settings": [
+        "image_generator",
+        "batching",
+        "use_marso",
+        "use_3d_generation"
+      ],
+      "link": "generated-intake.md",
+      "steps": [
+        "One photo per object: the whole object on a light background.",
+        "All made together in one batch.",
+        "Check them side by side and redo any bad ones."
+      ],
+      "modes": {
+        "no-marso": {
+          "ai": "image_ai",
+          "detail": "A clean photo of each object that will be generated, made with any image AI in the style of the reference. Bad photos are made again before any 3D work.",
+          "steps": [
+            "One photo per object: the whole object on a light background.",
+            "All made together in one batch.",
+            "Check them side by side and redo any bad ones."
+          ]
+        },
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "tripo_gen",
+      "phase": "4c",
+      "title": "Tripo generation",
+      "ai": "tripo",
+      "caption": "With your own Tripo key",
+      "x": 2720,
+      "y": -130,
+      "detail": "Only with a Tripo key of your own: Tripo turns each photo into a model, several at a time.",
+      "settings": [
+        "use_tripo",
+        "generator_default",
+        "poly_mode",
+        "generated_poly",
+        "batching",
+        "use_marso",
+        "use_3d_generation"
+      ],
+      "link": "tools.md",
+      "steps": [
+        "Send the approved photos together in one batch.",
+        "Each object uses only its own approved photo.",
+        "A Marso generator takes over if Tripo doesn't respond."
+      ],
+      "glyph": {
+        "big": "Tripo",
+        "small": "image → 3D model"
+      },
+      "modes": {
+        "no-marso": {
+          "steps": [
+            "Send the approved photos together in one batch.",
+            "Each object uses only its own approved photo.",
+            "Another 3D generator takes over if Tripo doesn't respond."
+          ]
+        },
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "marso_gen",
+      "phase": "4c",
+      "title": "3D generator (Marso)",
+      "ai": "marso",
+      "caption": "The usual way to make 3D",
+      "x": 2720,
+      "y": 100,
+      "detail": "Marso turns each approved photo into a 3D model: Hunyuan by default, Meshy or another when it suits an object better. The choice is written down.",
+      "settings": [
+        "generator_default",
+        "generated_poly",
+        "batching",
+        "use_marso",
+        "use_3d_generation"
+      ],
+      "link": "lessons.md",
+      "steps": [
+        "The same photos, sent together in one batch.",
+        "Hunyuan by default; Meshy or another when it suits an object better.",
+        "The lowest detail option for small and medium objects.",
+        "More detail only for a key object, with the reason written down."
+      ],
+      "img": "marso_gen.jpg",
+      "modes": {
+        "no-marso": {
+          "title": "Other 3D Generator",
+          "ai": "gen3d",
+          "glyph": {
+            "big": "3D",
+            "small": ""
+          },
+          "detail": "Without Marso: a 3D generator you have, used directly. With none, the objects are modelled instead.",
+          "steps": [
+            "The same photos, sent together in one batch.",
+            "Its own texture is kept.",
+            "The lowest detail option for small and medium objects.",
+            "More detail only for a key object, with the reason written down."
+          ]
+        },
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "smart_uv",
+      "phase": "4c",
+      "title": "Tripo clean-up",
+      "ai": "tripo",
+      "caption": "Lighter, tidier models",
+      "x": 2960,
+      "y": -130,
+      "glyph": {
+        "big": "Clean-up",
+        "small": "lighter mesh, texture layout",
+        "checker": true
+      },
+      "detail": "Tripo rebuilds each model as a lighter, tidier mesh and lays out its texture space (retopology and UVs). Smaller objects get fewer polygons.",
+      "link": "settings.md",
+      "steps": [
+        "Polygon targets: small objects 10K, medium 20K, large set automatically.",
+        "Compare before and after, close up as well.",
+        "Detail lost? Redo the clean-up in Tripo; models are never reduced in Blender."
+      ],
+      "settings": [
+        "use_tripo",
+        "poly_mode",
+        "use_3d_generation"
+      ],
+      "modes": {
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "tripo_pbr",
+      "phase": "4c",
+      "title": "Marso materials (Tripo models)",
+      "ai": "marso",
+      "caption": "Realistic materials, originals kept",
+      "x": 3200,
+      "y": -130,
+      "glyph": {
+        "big": "Materials",
+        "small": "realistic materials"
+      },
+      "detail": "Marso gives every Tripo model a full set of realistic material maps (PBR). Tripo's own textures are kept so you can switch back.",
+      "settings": [
+        "use_tripo",
+        "generated_texture",
+        "use_marso",
+        "use_3d_generation"
+      ],
+      "link": "generated-intake.md",
+      "steps": [
+        "Keep a copy of Tripo's textures.",
+        "Marso makes the full set of material maps.",
+        "You can always switch back to Tripo's version."
+      ],
+      "modes": {
+        "no-marso": {
+          "title": "Tripo's own texture",
+          "ai": "tripo",
+          "glyph": {
+            "big": "Texture",
+            "small": ""
+          },
+          "settings": [
+            "generated_texture",
+            "use_marso"
+          ],
+          "detail": "Each model keeps the texture Tripo made for it. Faults are fixed in place in Blender.",
+          "steps": [
+            "Tripo textures the model from its photo.",
+            "Check it close up and with its material.",
+            "Fix faulty spots in place in Blender."
+          ]
+        },
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "gen_retex",
+      "phase": "4c",
+      "title": "Marso Retexture",
+      "ai": "marso",
+      "caption": "Repaints models to fit the scene",
+      "x": 3200,
+      "y": 100,
+      "detail": "For models from the Marso generators: their own texture is kept if it's good, or Marso repaints it to fit the scene.",
+      "settings": [
+        "generated_texture",
+        "interiors",
+        "use_marso",
+        "use_3d_generation"
+      ],
+      "link": "../marso-skills-development/skills/blender/marso-blender-texture/SKILL.md",
+      "steps": [
+        "Describe the look in a few plain sentences.",
+        "Marso repaints the model.",
+        "Check the result."
+      ],
+      "glyph": {
+        "big": "Retexture",
+        "small": "marso-generated models"
+      },
+      "modes": {
+        "no-marso": {
+          "hidden": true
+        },
+        "no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "intake",
+      "phase": "4d",
+      "title": "Check generated models",
+      "ai": "blender",
+      "caption": "Size, position and a close look",
+      "x": 3440,
+      "y": 35,
+      "detail": "Each generated model is scaled, positioned and checked. Its mesh is never reduced in Blender.",
+      "settings": [
+        "poly_mode",
+        "generated_poly",
+        "texture_tiers",
+        "use_3d_generation"
+      ],
+      "link": "generated-intake.md",
+      "steps": [
+        "Keep the original untouched.",
+        "Fix its size, which way it faces and its pivot point.",
+        "Remove stray floating bits, nothing else.",
+        "Check it with its materials and as a wireframe.",
+        "Too heavy? Generate a lighter version (on the Tripo route, redo its clean-up with a lower target).",
+        "Fix common generator mistakes: fake glass, garbled text, lumps."
+      ],
+      "img": "intake.jpg",
+      "modes": {
+        "no-gen": {
+          "title": "Check library models",
+          "detail": "Each model taken from the Marso library is sized, placed and checked.",
+          "steps": [
+            "Keep the original untouched.",
+            "Fix its size, which way it faces and its pivot point.",
+            "Check it with its materials and as a wireframe."
+          ]
+        },
+        "no-marso-no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "repair",
+      "phase": "4e",
+      "title": "Repair",
+      "ai": "blender",
+      "caption": "Fix only what's broken",
+      "x": 3680,
+      "y": 35,
+      "img": "repair.jpg",
+      "detail": "Only when something is wrong: broken parts are rebuilt and faulty spots in the material fixed. If it can't be fixed, it's generated again (twice at most).",
+      "settings": [
+        "regen_limit",
+        "use_3d_generation"
+      ],
+      "link": "generated-intake.md",
+      "steps": [
+        "Rebuild broken or exact parts by modelling them.",
+        "Fix only the faulty spot in a material.",
+        "Still broken? Regenerate, or model it instead."
+      ],
+      "modes": {
+        "no-gen": {
+          "detail": "Only when a library model has a fault: rebuild the broken part and fix its material in place. If it can't be fixed, model it instead.",
+          "steps": [
+            "Rebuild broken or exact parts by modelling them.",
+            "Fix only the faulty spot in a material.",
+            "Still broken? Model it instead."
+          ]
+        },
+        "no-marso-no-gen": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "modelled",
+      "phase": "4a",
+      "title": "Scripted modelling",
+      "ai": "blender",
+      "caption": "Simple, exact or moving objects",
+      "x": 2240,
+      "y": 600,
+      "img": "modelled.jpg",
+      "detail": "Claude builds simple, exact or moving objects in Blender with scripts: clean shapes and smooth curves, ready for materials.",
+      "link": "../marso-skills-development/skills/blender/marso-blender-asset/SKILL.md",
+      "steps": [
+        "Gather a reference for the shape.",
+        "Model every detail that changes its outline.",
+        "Curves stay smooth up close.",
+        "Check the shape against the reference.",
+        "Lay out its texture space (UVs)."
+      ],
+      "modes": {
+        "no-gen": {
+          "detail": "Claude scripts every object in Blender, including the detailed and organic ones that would otherwise be generated.",
+          "steps": [
+            "Gather a reference for the shape.",
+            "Model every detail that changes its outline; organic shapes get extra detail.",
+            "Curves stay smooth up close.",
+            "Check the shape against the reference.",
+            "Lay out its texture space (UVs)."
+          ]
+        }
+      },
+      "settings": [
+        "use_3d_generation"
+      ]
+    },
+    {
+      "id": "mod_retex",
+      "phase": "5",
+      "title": "Marso Retexture",
+      "ai": "marso",
+      "caption": "The usual material for modelled objects",
+      "x": 4160,
+      "y": 520,
+      "img": "mod_retex.jpg",
+      "detail": "The usual material for modelled objects: Marso paints a full realistic material from a short description.",
+      "settings": [
+        "modelled_material",
+        "texture_tiers",
+        "interiors",
+        "use_marso"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Only after you approve the model.",
+        "Describe the look in a few plain sentences.",
+        "Marso paints it, then adds the full material set.",
+        "A plain colour only for things that really are one colour."
+      ],
+      "modes": {
+        "no-marso": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "id": "tileable",
+      "phase": "5",
+      "title": "Marso tileable material",
+      "ai": "marso",
+      "caption": "For floors, walls and ground",
+      "x": 4160,
+      "y": 750,
+      "img": "tileable.jpg",
+      "detail": "The usual material for floors, walls and natural surfaces: Marso turns a sample image into a seamless texture laid at real size.",
+      "settings": [
+        "surface_material",
+        "texture_tiers",
+        "tile_displacement",
+        "use_marso"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Make a flat sample of the surface.",
+        "Marso turns it into a seamless material.",
+        "Check the seams.",
+        "Decide whether it needs real depth, like stone or cobbles.",
+        "Break up visible repeats on big surfaces.",
+        "Check from the camera, from high and from low."
+      ],
+      "modes": {
+        "no-marso": {
+          "title": "Tileable Material",
+          "ai": "blender",
+          "settings": [
+            "texture_tiers",
+            "tile_displacement",
+            "use_marso"
+          ],
+          "detail": "The usual material for floors, walls and modelled objects: a sample image from an image AI, made seamless in Blender and laid at real size.",
+          "steps": [
+            "Make a flat sample of the surface with an image AI.",
+            "Make it seamless in Blender and build the material maps.",
+            "Check the seams.",
+            "Lay it at real size, on modelled objects too.",
+            "Break up visible repeats on big surfaces.",
+            "Check from the camera, from high and from low."
+          ]
+        }
+      }
+    },
+    {
+      "id": "procedural",
+      "phase": "5",
+      "title": "Hand-built materials",
+      "ai": "blender",
+      "caption": "Glass, plain metal, exact patterns",
+      "x": 4160,
+      "y": 980,
+      "img": "procedural.jpg",
+      "detail": "Materials built by hand for plain surfaces, exact patterns and small variations: glass, lamps, plain metal, tile grids.",
+      "settings": [
+        "modelled_material",
+        "surface_material",
+        "small_glass",
+        "use_marso"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Plain materials and exact patterns.",
+        "Small differences between copies; wear in corners.",
+        "Small glass objects stay solid for now.",
+        "Need photo detail? Switch to a Marso material."
+      ],
+      "modes": {
+        "no-marso": {
+          "steps": [
+            "Plain materials and exact patterns.",
+            "Small differences between copies; wear in corners.",
+            "Small glass objects stay solid for now.",
+            "Need photo detail? Use a tileable material."
+          ]
+        }
+      }
+    },
+    {
+      "id": "review_assets",
+      "phase": "4",
+      "title": "Review: the objects",
+      "ai": "user",
+      "caption": "You approve the objects",
+      "x": 3920,
+      "y": 290,
+      "detail": "You review the objects: modelled ones in plain grey, generated ones with their materials. Once approved, they're locked.",
+      "settings": [
+        "review_mode",
+        "library_reuse"
+      ],
+      "link": "settings.md",
+      "steps": [
+        "Claude sends review images.",
+        "You approve or give feedback.",
+        "Approved objects replace their grey boxes.",
+        "Reusable ones are saved to the library."
+      ],
+      "img": "review_assets.jpg",
+      "modes": {
+        "no-gen": {
+          "detail": "You review the objects: modelled ones in plain grey, ones from the Marso library with their materials. Once approved, they're locked."
+        },
+        "no-marso-no-gen": {
+          "detail": "You review the modelled objects in plain grey. Once approved, they're locked."
+        }
+      }
+    },
+    {
+      "id": "dress",
+      "phase": "7",
+      "title": "Arrange the scene",
+      "ai": "blender",
+      "caption": "Big pieces first, clutter last",
+      "x": 4400,
+      "y": 290,
+      "img": "dress.jpg",
+      "detail": "Everything else goes in, large to small: furniture, props, clutter, then wear and details. Checked against the reference after each pass.",
+      "link": "dressing.md",
+      "steps": [
+        "Place large objects, then medium, then small.",
+        "Then plants, cables, decals and wear.",
+        "Copies vary slightly so they don't look identical.",
+        "Check placement and compare after every pass.",
+        "Look close up and low.",
+        "A full check before you see it."
+      ]
+    },
+    {
+      "id": "review_dressed",
+      "phase": "7",
+      "title": "Review: the scene",
+      "ai": "user",
+      "caption": "You approve the arranged scene",
+      "x": 4880,
+      "y": 290,
+      "glyph": {
+        "big": "Review",
+        "small": "dressed scene"
+      },
+      "detail": "You review the arranged scene next to the reference. Once approved, materials and placement are locked.",
+      "settings": [
+        "review_mode"
+      ],
+      "link": "settings.md",
+      "steps": [
+        "Claude sends the comparison and notes.",
+        "You approve or give feedback.",
+        "From here on, lighting can't move objects or change materials."
+      ]
+    },
+    {
+      "id": "light",
+      "phase": "8",
+      "title": "Light like the reference",
+      "ai": "blender",
+      "caption": "Read from the reference image",
+      "detail": "Claude reads the light in the reference and rebuilds it: main light, fill, lamps, and the view through windows.",
+      "settings": [
+        "backdrop",
+        "renderer"
+      ],
+      "link": "lighting.md",
+      "x": 5120,
+      "y": 290,
+      "steps": [
+        "Build the view through the windows, if the image shows one.",
+        "Describe the image's light: direction, colour and contrast.",
+        "Add lights in order: main light, fill, lamps, then colour grading.",
+        "Haze or fog only if the reference shows it.",
+        "Materials stay locked."
+      ],
+      "img": "light.jpg"
+    },
+    {
+      "id": "compare",
+      "phase": "8",
+      "title": "Compare with the reference",
+      "ai": "claude",
+      "caption": "Repeat until it matches",
+      "detail": "Render, compare side by side with the reference, change one thing, and repeat until it's close enough.",
+      "link": "lighting.md",
+      "x": 5360,
+      "y": 290,
+      "steps": [
+        "Put the render side by side with the reference, and on top of it.",
+        "Check light direction, shadows, contrast, colour and brightness.",
+        "Check each main object, not just the numbers.",
+        "One change at a time; stop when it's close.",
+        "Review rounds stop once they stop improving; if two fixes conflict, you choose between them."
+      ],
+      "img": "compare.jpg",
+      "settings": [
+        "review_image_format",
+        "review_plateau"
+      ]
+    },
+    {
+      "id": "renders",
+      "phase": "8",
+      "title": "Final Blender render",
+      "ai": "blender",
+      "caption": "The finished image",
+      "x": 5600,
+      "y": 290,
+      "img": "renders.jpg",
+      "detail": "Last checks and the final render from the reference camera. Unreal is matched to this image.",
+      "settings": [
+        "renderer",
+        "final_target"
+      ],
+      "link": "lighting.md",
+      "steps": [
+        "Last placement and geometry checks.",
+        "Make the final render in the background.",
+        "Write down the lighting so Unreal can rebuild it.",
+        "Lock the lighting and save."
+      ]
+    },
+    {
+      "id": "unreal",
+      "phase": "9",
+      "title": "Send to Unreal",
+      "ai": "unreal",
+      "caption": "Rebuild and relight in Unreal",
+      "x": 5840,
+      "y": 290,
+      "detail": "The scene is sent to Unreal Engine, its lighting is rebuilt there, and it's matched to the final Blender render. Your own edits in Unreal always win.",
+      "settings": [
+        "level_layout",
+        "ue_nanite"
+      ],
+      "link": "PIPELINE.md",
+      "steps": [
+        "Export, after the checks pass.",
+        "Try a few tricky objects first.",
+        "Then bring everything in.",
+        "Rebuild the camera and lights.",
+        "Compare with the Blender render until it matches.",
+        "Later changes are sent over in small batches.",
+        "Save the changed assets and the level when done."
+      ],
+      "img": "unreal.jpg"
+    },
+    {
+      "id": "pilot",
+      "phase": "3",
+      "title": "Pilot: test one of each",
+      "ai": "claude",
+      "caption": "One modelled, one generated, fully finished",
+      "x": 2000,
+      "y": 290,
+      "glyph": {
+        "big": "Pilot",
+        "small": "one of each, lit in place"
+      },
+      "detail": "One modelled and one generated object are finished all the way, placed and lit, to test the method before the rest of the work.",
+      "link": "PIPELINE.md#3-pilot",
+      "steps": [
+        "Pick the two hardest kinds of object.",
+        "Build, texture, place and light both.",
+        "Look from the camera, close up and low.",
+        "Fix the method, not just the asset."
+      ],
+      "modes": {
+        "no-gen": {
+          "caption": "One modelled, one from the library",
+          "detail": "One modelled object and one from the Marso library (or a second modelled one) are finished all the way, placed and lit, to test the method before the rest of the work."
+        },
+        "no-marso-no-gen": {
+          "caption": "Two modelled objects, fully finished",
+          "detail": "Two modelled objects are finished all the way, placed and lit, to test the method before the rest of the work."
+        }
+      }
+    },
+    {
+      "id": "set_piece",
+      "phase": "4a",
+      "title": "Set piece",
+      "ai": "blender",
+      "caption": "One object of many repeated parts",
+      "x": 2240,
+      "y": 830,
+      "glyph": {
+        "big": "Set piece",
+        "small": "stall · shelf · display"
+      },
+      "detail": "Objects made of many repeated parts, like a market stall or a stocked shelf: each part is built once and the copies are placed from a list.",
+      "link": "../marso-skills-development/skills/blender/marso-blender-set-piece/SKILL.md",
+      "steps": [
+        "Plan the parts: which to model, copy or generate.",
+        "Build each part once, with a few variants.",
+        "Place the copies from a list.",
+        "Check the result against the list."
+      ],
+      "modes": {
+        "no-gen": {
+          "steps": [
+            "Plan the parts: which to model or copy.",
+            "Build each part once, with a few variants.",
+            "Place the copies from a list.",
+            "Check the result against the list."
+          ]
+        }
+      }
+    },
+    {
+      "id": "kit",
+      "phase": "4a",
+      "title": "Kit (on request)",
+      "ai": "blender",
+      "caption": "Snap-together parts, on request",
+      "x": 2240,
+      "y": 1060,
+      "glyph": {
+        "big": "Kit",
+        "small": "only on request"
+      },
+      "detail": "A modular kit, only when you ask for one: modelled parts that snap together, assembled into the scene.",
+      "link": "../marso-skills-development/skills/blender/marso-blender-kit/SKILL.md",
+      "steps": [
+        "Modelled parts that snap together.",
+        "A few variants per family of parts.",
+        "Assemble them in plain grey and light that first, before refining any part.",
+        "Texture the parts, then snap them together into the scene.",
+        "Saved to the library."
+      ]
+    },
+    {
+      "id": "expansion",
+      "phase": "7b",
+      "title": "Beyond the reference",
+      "ai": "blender",
+      "caption": "On request: the unseen parts of the place",
+      "x": 4640,
+      "y": 520,
+      "settings": [
+        "coverage"
+      ],
+      "fallback": true,
+      "img": "expansion.jpg",
+      "detail": "Only on request: build the parts of the place the reference doesn't show. Grey shapes first, then a concept image painted over them.",
+      "link": "PIPELINE.md#7b-beyond-the-reference--coverage-reverse--full",
+      "steps": [
+        "Build the new areas in grey.",
+        "One camera per new area.",
+        "Generate a concept on each grey render.",
+        "You see each concept first (unless in never-stop mode).",
+        "Build to match the concepts.",
+        "The original view must stay unchanged."
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "idea",
+      "brief"
+    ],
+    [
+      "brief",
+      "reference"
+    ],
+    [
+      "brief",
+      "adopt_scene"
+    ],
+    [
+      "reference",
+      "review_concept"
+    ],
+    [
+      "adopt_scene",
+      "review_concept"
+    ],
+    [
+      "review_concept",
+      "refcam"
+    ],
+    [
+      "refcam",
+      "shell"
+    ],
+    [
+      "shell",
+      "route"
+    ],
+    [
+      "route",
+      "blockout"
+    ],
+    [
+      "proprefs",
+      "tripo_gen"
+    ],
+    [
+      "proprefs",
+      "marso_gen"
+    ],
+    [
+      "tripo_gen",
+      "smart_uv"
+    ],
+    [
+      "marso_gen",
+      "gen_retex"
+    ],
+    [
+      "marso_gen",
+      "intake"
+    ],
+    [
+      "smart_uv",
+      "tripo_pbr"
+    ],
+    [
+      "tripo_pbr",
+      "intake"
+    ],
+    [
+      "gen_retex",
+      "intake"
+    ],
+    [
+      "intake",
+      "repair"
+    ],
+    [
+      "repair",
+      "review_assets"
+    ],
+    [
+      "review_dressed",
+      "light"
+    ],
+    [
+      "light",
+      "compare"
+    ],
+    [
+      "compare",
+      "renders"
+    ],
+    [
+      "renders",
+      "unreal"
+    ],
+    [
+      "blockout",
+      "pilot"
+    ],
+    [
+      "pilot",
+      "modelled"
+    ],
+    [
+      "pilot",
+      "kit"
+    ],
+    [
+      "modelled",
+      "review_assets"
+    ],
+    [
+      "kit",
+      "review_assets"
+    ],
+    [
+      "review_assets",
+      "mod_retex"
+    ],
+    [
+      "review_assets",
+      "tileable"
+    ],
+    [
+      "review_assets",
+      "procedural"
+    ],
+    [
+      "mod_retex",
+      "dress"
+    ],
+    [
+      "tileable",
+      "dress"
+    ],
+    [
+      "procedural",
+      "dress"
+    ],
+    [
+      "review_assets",
+      "dress"
+    ],
+    [
+      "dress",
+      "review_dressed"
+    ],
+    [
+      "dress",
+      "expansion",
+      "fallback"
+    ],
+    [
+      "expansion",
+      "review_dressed",
+      "fallback"
+    ],
+    [
+      "brief",
+      "kit_first"
+    ],
+    [
+      "pilot",
+      "marso_library"
+    ],
+    [
+      "marso_library",
+      "proprefs"
+    ],
+    [
+      "marso_library",
+      "intake"
+    ],
+    [
+      "pilot",
+      "proprefs",
+      null,
+      {
+        "marso": false
+      }
+    ],
+    [
+      "marso_library",
+      "modelled",
+      null,
+      {
+        "gen": false
+      }
+    ],
+    [
+      "pilot",
+      "set_piece"
+    ],
+    [
+      "set_piece",
+      "review_assets"
+    ]
+  ],
+  "alternatives": [
+    [
+      "reference",
+      "adopt_scene"
+    ],
+    [
+      "tripo_gen",
+      "marso_gen"
+    ],
+    [
+      "mod_retex",
+      "tileable"
+    ],
+    [
+      "tileable",
+      "procedural"
+    ],
+    [
+      "modelled",
+      "set_piece"
+    ],
+    [
+      "adopt_scene",
+      "kit_first"
+    ],
+    [
+      "marso_library",
+      "modelled",
+      {
+        "gen": true
+      }
+    ],
+    [
+      "proprefs",
+      "modelled",
+      {
+        "marso": false
+      }
+    ],
+    [
+      "set_piece",
+      "kit"
+    ]
+  ],
+  "loops": [
+    {
+      "from": "review_concept",
+      "to": "reference",
+      "label": "feedback",
+      "why": "You ask for changes: adjust the image or pick another."
+    },
+    {
+      "from": "proprefs",
+      "to": "proprefs",
+      "label": "bad image → redo",
+      "why": "A bad photo is made again before any 3D."
+    },
+    {
+      "from": "shell",
+      "to": "refcam",
+      "label": "line up",
+      "why": "Camera and layout are adjusted together until the lines agree."
+    },
+    {
+      "from": "blockout",
+      "to": "blockout",
+      "label": "adjust boxes",
+      "why": "Adjust the boxes and compare again until they look right."
+    },
+    {
+      "from": "repair",
+      "to": "proprefs",
+      "label": "regenerate (max 2)",
+      "why": "Can't be fixed: generate it again (twice at most) or switch method."
+    },
+    {
+      "from": "review_assets",
+      "to": "route",
+      "label": "feedback",
+      "why": "Your feedback can change how an asset is built."
+    },
+    {
+      "from": "dress",
+      "to": "dress",
+      "label": "check + compare",
+      "why": "Check and compare after every pass."
+    },
+    {
+      "from": "review_dressed",
+      "to": "dress",
+      "label": "feedback",
+      "why": "Layout feedback goes back into dressing."
+    },
+    {
+      "from": "compare",
+      "to": "light",
+      "label": "repeat until it matches",
+      "why": "One lighting change at a time, until it matches."
+    },
+    {
+      "from": "unreal",
+      "to": "unreal",
+      "label": "match Blender",
+      "why": "Unreal's light is adjusted until it matches Blender."
+    },
+    {
+      "from": "pilot",
+      "to": "pilot",
+      "label": "fix the method",
+      "why": "If the test objects don't hold up, the method changes before anything else."
+    },
+    {
+      "from": "expansion",
+      "to": "expansion",
+      "label": "re-check the reference view",
+      "why": "After each round, the original view is checked again."
+    },
+    {
+      "from": "kit_first",
+      "to": "kit_first",
+      "label": "next round",
+      "why": "Each round adds one family of parts."
+    }
+  ],
+  "variations": [
+    {
+      "id": "default",
+      "title": "Default: match a reference image",
+      "setting": "goal: match-reference · reference_source: image",
+      "link": "PIPELINE.md",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "summary": "One image is the target. The scene is built to match it, step by step, and you review three times: the image, the objects and the arranged scene.",
+      "steps": [
+        "Reference image and brief → you review",
+        "Grey layout and the reference camera",
+        "List objects, grey boxes, a test run",
+        "Build the objects → you review",
+        "Materials",
+        "Arrange the scene → you review",
+        "Light it to match, final render",
+        "Send to Unreal and match"
+      ],
+      "focus": [],
+      "short": "Default"
+    },
+    {
+      "id": "kit_first",
+      "title": "Kit-first",
+      "setting": "goal: kit-first · only on the user's request",
+      "link": "PIPELINE.md#kit-first-modular-assets-as-the-goal--goal-kit-first",
+      "nodes": [
+        "idea",
+        "brief",
+        "kit_first"
+      ],
+      "summary": "You get a library of modular parts instead of a matched scene. Images are only a guide. Only when you ask for it.",
+      "steps": [
+        "Guide images; nothing has to match",
+        "Parts are planned in rounds of 10–20",
+        {
+          "t": "Each round",
+          "s": [
+            "Model the parts → you review",
+            "Texture them",
+            "Assemble an example → you review",
+            "Save to the library"
+          ]
+        },
+        "Parts are always modelled, never generated",
+        "Light the plain assembly first; variants from the start"
+      ],
+      "focus": [
+        "kit_first"
+      ],
+      "short": "Kit-first"
+    },
+    {
+      "id": "adopt",
+      "title": "Adopt an existing Blender scene",
+      "setting": "reference_source: blender-scene",
+      "link": "PIPELINE.md#0b-adopting-an-existing-blender-scene--reference_source-blender-scene",
+      "nodes": [
+        "idea",
+        "brief",
+        "adopt_scene",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "summary": "An existing Blender scene is the target. It's copied, checked and repaired rather than rebuilt.",
+      "steps": [
+        "The original stays untouched",
+        "A render from your chosen camera becomes the target",
+        "Everything in it is listed",
+        "Only what fails a check is fixed or replaced",
+        "Its own lighting is kept"
+      ],
+      "focus": [
+        "adopt_scene"
+      ],
+      "short": "Adopt a scene"
+    },
+    {
+      "id": "beyond",
+      "title": "Beyond the reference",
+      "setting": "coverage: reverse / full · only on request",
+      "link": "PIPELINE.md#7b-beyond-the-reference--coverage-reverse--full",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "expansion",
+        "set_piece"
+      ],
+      "summary": "Normally only what the image shows is built. On request, the rest of the place gets real content too.",
+      "steps": [
+        "New areas built in grey first",
+        "A concept image made on each grey view",
+        "Built to the concepts",
+        "The original view stays unchanged"
+      ],
+      "focus": [
+        "expansion"
+      ],
+      "short": "Beyond the reference"
+    },
+    {
+      "id": "kit_in_scene",
+      "title": "Modular kit inside a matched scene",
+      "setting": "only on the user's request",
+      "link": "PIPELINE.md#6-compose-kits-only",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "kit",
+        "set_piece"
+      ],
+      "summary": "A matched scene can still build its repeating structure as a modular kit, if you ask.",
+      "steps": [
+        "Parts that snap together",
+        "Light the plain assembly first",
+        "A few variants per family",
+        "Still matched to the reference image"
+      ],
+      "focus": [
+        "kit"
+      ],
+      "short": "Kit in a scene"
+    },
+    {
+      "id": "iterate",
+      "title": "Iterating with the user",
+      "setting": "the user's word comes first",
+      "link": "PIPELINE.md#iterating-with-the-user",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "summary": "When you ask for a change, Claude does exactly that, without re-running whole stages.",
+      "steps": [
+        "Your own changes are never touched",
+        "Only what you named changes",
+        "Asking to change a locked part unlocks it",
+        "Only the checks that matter run again",
+        "No waiting for approval",
+        "Becomes a rule only if you say \"from now on\"",
+        "Your Unreal layout stays yours; Blender is the draft",
+        "Saves when the task is done"
+      ],
+      "focus": [],
+      "short": "Iterating"
+    },
+    {
+      "id": "scripted_only",
+      "title": "Scripted modelling only",
+      "short": "Scripted only",
+      "setting": "use_3d_generation: off",
+      "tools": {
+        "marso": true,
+        "gen": false
+      },
+      "link": "PIPELINE.md#tool-toggles--use_marso-use_3d_generation",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "focus": [
+        "marso_library",
+        "modelled",
+        "intake"
+      ],
+      "summary": "Nothing is generated in 3D. Claude models everything, but still checks the Marso library first and reuses what fits. Untested.",
+      "steps": [
+        "The generation cards are hidden",
+        "Marso library first; a good match is reused",
+        "Everything else is modelled, organic shapes too",
+        "Marso still makes the images and materials",
+        "Sets the 3D generation toggle off"
+      ]
+    },
+    {
+      "id": "no_marso",
+      "title": "Without Marso",
+      "short": "No Marso",
+      "setting": "use_marso: off",
+      "tools": {
+        "marso": false,
+        "gen": true
+      },
+      "link": "PIPELINE.md#tool-toggles--use_marso-use_3d_generation",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "focus": [
+        "reference",
+        "proprefs",
+        "marso_gen",
+        "tileable"
+      ],
+      "summary": "What happens when the Marso add-on isn't installed. Images come from any image AI, 3D models from a generator you have (or the objects are modelled), and materials are made in Blender. Untested.",
+      "steps": [
+        "Images from any image AI",
+        "3D models from a generator you have, or modelled",
+        "No Retexture: tileable or hand-built materials",
+        "Sets the Marso toggle off"
+      ]
+    },
+    {
+      "id": "with_tripo",
+      "title": "With a Tripo key",
+      "short": "Tripo key",
+      "setting": "use_tripo: on",
+      "link": "settings.md",
+      "focus": [
+        "tripo_gen",
+        "smart_uv",
+        "tripo_pbr"
+      ],
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece",
+        "tripo_gen",
+        "smart_uv",
+        "tripo_pbr"
+      ],
+      "summary": "Only if you have a Tripo key of your own and tell Claude so. Tripo becomes the usual way to make 3D models, cleans them up into lighter meshes, and Marso gives them realistic materials. Without a key, Tripo isn't used or mentioned.",
+      "steps": [
+        "Tell Claude you have a Tripo key",
+        "Tripo makes the 3D models; Marso takes over if Tripo doesn't respond",
+        "Tripo cleans each model up into a lighter mesh",
+        "Marso materials on top, Tripo's own textures kept"
+      ]
+    },
+    {
+      "id": "never_stop",
+      "title": "Never-stop run",
+      "setting": "review_mode: never-stop",
+      "link": "settings.md",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "set_piece"
+      ],
+      "summary": "Runs start to finish without waiting at the reviews. Images still arrive at each one.",
+      "steps": [
+        "Reference: images sent, no wait",
+        "Assets: images sent, no wait",
+        "Dressed scene: images sent, no wait"
+      ],
+      "focus": [
+        "review_concept",
+        "review_assets",
+        "review_dressed"
+      ],
+      "short": "Never-stop"
+    },
+    {
+      "id": "tuning",
+      "title": "Settings that tune it",
+      "setting": "settings.md · per environment in brief.md",
+      "link": "settings.md",
+      "nodes": [
+        "idea",
+        "brief",
+        "reference",
+        "review_concept",
+        "shell",
+        "refcam",
+        "route",
+        "blockout",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "dress",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "unreal",
+        "pilot",
+        "adopt_scene",
+        "kit_first",
+        "expansion",
+        "set_piece"
+      ],
+      "summary": "Switches that change how a step works without changing the steps. Cards that glow have one.",
+      "steps": [
+        "Tools: Marso on or off, 3D generation on or off",
+        "Style: photoreal or another look",
+        "Generator: Tripo, or a generator through Marso",
+        "How detailed generated models are",
+        "Marso materials or hand-built ones",
+        "View through windows, insides of objects, library reuse",
+        "Small glass, surface depth, renderer"
+      ],
+      "focus": [
+        "reference",
+        "adopt_scene",
+        "kit_first",
+        "review_concept",
+        "shell",
+        "route",
+        "marso_library",
+        "proprefs",
+        "marso_gen",
+        "gen_retex",
+        "intake",
+        "repair",
+        "modelled",
+        "mod_retex",
+        "tileable",
+        "procedural",
+        "review_assets",
+        "review_dressed",
+        "light",
+        "compare",
+        "renders",
+        "expansion"
+      ],
+      "short": "Settings"
+    }
+  ],
+  "settings_plain": {
+    "goal": [
+      "What the project is for.",
+      {
+        "match-reference": "match one image",
+        "kit-first": "build a library of modular parts"
+      }
+    ],
+    "review_mode": [
+      "Whether Claude waits for your OK at each review.",
+      {
+        "stop-all": "wait at each review",
+        "never-stop": "keep going, still send images"
+      }
+    ],
+    "poly_mode": [
+      "How generated models are made lighter.",
+      {
+        "auto": "Tripo's clean-up with a Tripo key, otherwise kept as generated",
+        "tripo-retopo": "on the Tripo route, Tripo cleans them up: small 10K, medium 20K",
+        "as-delivered": "kept exactly as generated"
+      }
+    ],
+    "generated_poly": [
+      "How detailed generated props are.",
+      {
+        "by-size": "the lowest option for small and medium props; more only for a hero",
+        "model-default": "whatever the generator defaults to"
+      }
+    ],
+    "texture_tiers": [
+      "How sharp textures are, by how close they're seen.",
+      {
+        "hero/mid/small": "4K up close, 2K mid-distance, 1K far away"
+      }
+    ],
+    "renderer": [
+      "Which renderer is used when.",
+      {
+        "cycles-final+eevee-preview": "fast previews, realistic finals",
+        "eevee": "fast only",
+        "cycles": "realistic only"
+      }
+    ],
+    "review_image_format": [
+      "The file type of review images.",
+      {
+        "webp-90": "small files",
+        "png": "full-size files"
+      }
+    ],
+    "review_plateau": [
+      "When repeated review rounds stop on their own.",
+      {
+        "5%/3": "stop when 3 rounds gain under 5 %",
+        "off": "only when you say stop"
+      }
+    ],
+    "generator_default": [
+      "Which tool generates 3D models.",
+      {
+        "auto": "Marso's generator (Hunyuan); Tripo only with your own Tripo key",
+        "hunyuan": "a generator through Marso (Hunyuan)",
+        "agent-choice": "Claude picks per object",
+        "meshy_7_1": "Meshy 7.1 through Marso",
+        "tripo": "Tripo, with a Marso generator as backup (needs your own key)"
+      }
+    ],
+    "generated_texture": [
+      "How generated models get their materials.",
+      {
+        "agent-choice": "the generator's texture or Marso's; Tripo models always get Marso materials",
+        "own": "keep the generator's texture",
+        "marso-retexture": "Marso repaints them",
+        "tripo-texture": "Tripo's texturing service (untested)"
+      }
+    ],
+    "modelled_material": [
+      "Materials for modelled objects.",
+      {
+        "marso-retexture": "Marso paints them",
+        "procedural-first": "hand-built materials first"
+      }
+    ],
+    "surface_material": [
+      "Materials for floors, walls and natural surfaces.",
+      {
+        "marso-tileable": "seamless Marso materials",
+        "procedural-first": "hand-built materials first"
+      }
+    ],
+    "regen_limit": [
+      "How many times one asset may be generated again.",
+      {
+        "2": "twice, then switch method"
+      }
+    ],
+    "style": [
+      "The overall look.",
+      {
+        "photoreal": "realistic",
+        "stylized": "stylized",
+        "painterly": "painted",
+        "low-poly": "low-poly"
+      }
+    ],
+    "reference_source": [
+      "Where the target image comes from.",
+      {
+        "image": "your image or a generated one",
+        "blender-scene": "a render of an existing Blender scene"
+      }
+    ],
+    "image_generator": [
+      "Which tool makes images.",
+      {
+        "marso": "Marso"
+      }
+    ],
+    "library_reuse": [
+      "Whether saved assets are reused.",
+      {
+        "auto": "reuse whenever one fits",
+        "opt-in": "ask first",
+        "off": "always build new"
+      }
+    ],
+    "interiors": [
+      "Insides of things that open (drawers, chests).",
+      {
+        "skip": "kept closed, not textured",
+        "texture": "opened and textured"
+      }
+    ],
+    "backdrop": [
+      "What's seen through windows and openings.",
+      {
+        "auto": "only what the image shows",
+        "off": "nothing",
+        "full": "always build a view"
+      }
+    ],
+    "coverage": [
+      "How much of the place gets built.",
+      {
+        "reference-only": "only what the image shows, set closed off",
+        "reverse": "the opposite side too",
+        "full": "the whole place"
+      }
+    ],
+    "small_glass": [
+      "Small glass objects, like bottles and cups (temporary rule).",
+      {
+        "solid": "made solid, not glass",
+        "glass": "real glass"
+      }
+    ],
+    "tile_displacement": [
+      "Real surface depth, like stone and cobbles.",
+      {
+        "unreal-only": "used in Unreal only",
+        "both": "Blender and Unreal",
+        "blender-only": "Blender only",
+        "off": "never"
+      }
+    ],
+    "batching": [
+      "How generation jobs are sent.",
+      {
+        "parallel-when-possible": "several at once",
+        "sequential": "one at a time"
+      }
+    ],
+    "use_marso": [
+      "Whether Marso is used. When it is, its library is always checked before generating.",
+      {
+        "auto": "used when the Marso add-on is installed; never installed for you",
+        "on": "Marso for images, materials, the library and backup generation",
+        "off": "no Marso: any image AI, a generator you have, materials made in Blender"
+      }
+    ],
+    "use_3d_generation": [
+      "Whether any AI 3D generation is used.",
+      {
+        "on": "model or generate, object by object",
+        "off": "scripted modelling only; Marso library models still allowed"
+      }
+    ],
+    "use_tripo": [
+      "Whether Tripo is used. Off unless you have a Tripo key of your own.",
+      {
+        "off": "no Tripo, and Claude doesn't bring it up",
+        "on": "you have a key: Tripo makes and cleans up the 3D models"
+      }
+    ],
+    "final_target": [
+      "Where the environment is finished.",
+      {
+        "blender": "render the final in Blender",
+        "unreal": "Unreal is final, Blender is the source"
+      }
+    ],
+    "level_layout": [
+      "Who arranges the Unreal level.",
+      {
+        "blender": "placed from Blender's layout",
+        "user": "the level is yours; only assets go over"
+      }
+    ],
+    "ue_nanite": [
+      "Which meshes use Nanite, Unreal's high-detail mesh system.",
+      {
+        "all": "every mesh Nanite can draw",
+        "dense": "only dense or displaced meshes"
+      }
+    ]
+  },
+  "settings_off_graph": {
+    "asset_zoo": "an optional Unreal helper, off by default: not drawn on the graph"
+  }
+}

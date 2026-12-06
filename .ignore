@@ -1,0 +1,18 @@
+# Search noise for agents. Content search (ripgrep) honors this file; Git does not use it.
+# File-name search still lists these paths. To search inside one, name the path.
+
+# Per-environment snapshots of the shared helpers. The current versions are in sensei/scripts/blender/ and sensei/scripts/unreal/.
+environments/*/scripts/lib/
+
+# Render output, job snapshots and build output
+environments/*/renders/
+environments/*/export/ue/meshes/
+environments/*/export/ue/*.log
+environments/*/export/ue/level_state.json
+
+# Unreal projects (binary content, plugin copies, caches)
+environments/*/*UE/
+environments/*/UE*/
+
+# Generated workflow graph page (edit workflow-graph.json instead)
+sensei/pipeline/workflow-graph.html

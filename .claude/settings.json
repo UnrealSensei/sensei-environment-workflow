@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/skills/blender-marso-bootstrap/scripts/start_blender.ps1",
+              "-StatusOnly"
+            ],
+            "timeout": 15,
+            "statusMessage": "Checking Blender status..."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "active_environment": "",
+  "new_file_setup": "sensei/scripts/blender/setup_scene.py",
+  "marso_relay": true,
+  "wait_seconds": 45
+}
