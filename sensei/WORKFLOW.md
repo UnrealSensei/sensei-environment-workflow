@@ -28,7 +28,7 @@ Sensei Environment Workflow builds complete 3D environments of any kind (interio
 | [sensei/pipeline/marso-precedence.md](pipeline/marso-precedence.md), [marso-notes.md](pipeline/marso-notes.md) | Where Marso skills override project rules; notes on the Marso skills, add-on changes and pitfalls. |
 | [sensei/pipeline/future-workflows.md](pipeline/future-workflows.md) | Ideas that are not part of the pipeline yet. |
 | `environments/<id>/log.md` (**Current state** block at the top), `brief.md`, `manifest.md` | Where an environment stands, its locks and settings overrides, its assets. |
-| [sensei/pipeline/workflow-graph.html](pipeline/workflow-graph.html) | The whole flow as a left-to-right skill tree: a **Simple** view by default ([workflow-graph-simple.json](pipeline/workflow-graph-simple.json)) and the full **Advanced** view built from [workflow-graph.json](pipeline/workflow-graph.json) ([explained](pipeline/workflow-graph.md)). Its visual language comes from `Design Language/`; use it for any future project visuals. |
+| [sensei/pipeline/workflow-graph.html](pipeline/workflow-graph.html) | The whole flow as a left-to-right skill tree: a **Simple** view by default ([workflow-graph-simple.json](pipeline/workflow-graph-simple.json)) and the full **Advanced** view built from [workflow-graph.json](pipeline/workflow-graph.json) ([explained](pipeline/workflow-graph.md)). Its visual language comes from `sensei/Design Language/`, which stays in the workflow's repository and isn't installed; for any future project visuals, follow the look of this page. |
 
 ## At the start of every session
 

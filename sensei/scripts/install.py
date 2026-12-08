@@ -9,7 +9,7 @@ Usage (from a downloaded copy of the workflow, e.g. a fresh `git clone --depth 1
                                                                           # the project already has
 
 What it does (README.md, "Installing it into your project"):
-  * Copies the workflow into <project>/sensei/, the Blender bootstrap skill into <project>/.claude/skills/, and the
+  * Copies the workflow into <project>/sensei/ (not sensei/Design Language/, which only the repository needs), the Blender bootstrap skill into <project>/.claude/skills/, and the
     starting files of <project>/environments/ and <project>/library/. A file that is already there is never replaced.
     Running it again updates only files it installed itself and nobody changed since (recorded with their hashes in
     sensei/.install-manifest.json); a file the user changed is kept and listed.
@@ -38,6 +38,9 @@ MD_END = "<!-- sensei-workflow:end -->"
 HASH_START = "# sensei-workflow:start (added by the Sensei Environment Workflow installer)"
 HASH_END = "# sensei-workflow:end"
 SKIP_PARTS = {"__pycache__", ".git"}
+# Repository-only folders under sensei/, never installed: the design-language page is only read when the workflow
+# page is rebuilt (build_workflow_graph.py takes its fonts, and falls back without it); the built page is self-contained.
+SKIP_SENSEI = {"design language"}
 
 CLAUDE_IMPORT = ("This project uses the Sensei Environment Workflow (`sensei/`). Its rules load from the line below; "
                  "where they conflict with this project's own rules in this file, this project's rules win.\n"
@@ -114,10 +117,13 @@ class Installer:
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, out)
 
-    def tree(self, src_dir, rel_dir):
+    def tree(self, src_dir, rel_dir, skip_top=()):
         for p in sorted(src_dir.rglob("*")):
+            rel = p.relative_to(src_dir)
+            if rel.parts and rel.parts[0].lower() in skip_top:
+                continue
             if p.is_file() and not SKIP_PARTS & set(p.parts) and p.name != Path(MANIFEST).name:
-                self.copy(p, (Path(rel_dir) / p.relative_to(src_dir)).as_posix())
+                self.copy(p, (Path(rel_dir) / rel).as_posix())
 
     # -- marked blocks -----------------------------------------------------------------------------------------
     def block(self, rel, body, start, end, prefix="", create=True):
@@ -201,7 +207,7 @@ def main(argv=None):
     claude_missing = not (dst / "CLAUDE.md").exists()
 
     ins = Installer(dst, a.dry_run)
-    ins.tree(SRC / "sensei", "sensei")
+    ins.tree(SRC / "sensei", "sensei", skip_top=SKIP_SENSEI)
     ins.copy(SRC / "LICENSE", "sensei/LICENSE")
     ins.tree(SRC / ".claude" / "skills" / "blender-marso-bootstrap", ".claude/skills/blender-marso-bootstrap")
     ins.copy(SRC / ".claude" / "blender-bootstrap.json", ".claude/blender-bootstrap.json")

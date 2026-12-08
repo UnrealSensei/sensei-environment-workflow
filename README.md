@@ -83,7 +83,7 @@ your-project/                   everything already here stays as it is
 | [`sensei/templates/environment/`](sensei/templates/environment/) | What a new environment starts from, including the Blender to Unreal export scripts |
 | [`environments/`](environments/) | Your environments go here |
 | [`library/`](library/) | A shared library of approved assets, so each object is built once across projects |
-| [`sensei/Design Language/`](sensei/Design%20Language/) | The visual style of the workflow page |
+| [`sensei/Design Language/`](sensei/Design%20Language/) | The visual style of the workflow page, read only when the page is rebuilt. It stays in this repository and isn't installed into your project |
 | `index.html`, `.nojekyll` | Point the project's web address (GitHub Pages) at the workflow page |
 
 Before you share your own fork, run `python sensei/scripts/check_public.py`. It lists local paths, email addresses, broken links and any term from your own private list (`.private-terms.txt`, one pattern per line, which Git never commits).
