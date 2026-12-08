@@ -115,10 +115,11 @@
       "x": 1260,
       "y": 120,
       "thumb_from": "marso_gen",
-      "detail": "For complex shapes: AI paints a picture of the object, then turns the picture into a 3D model.",
+      "detail": "For complex shapes: AI paints a picture of the object, turns the picture into a 3D model, then rebuilds it as a clean, light mesh with clean UVs.",
       "steps": [
         "AI paints the object on its own.",
         "AI turns the picture into 3D.",
+        "The mesh is rebuilt clean and light, with clean UVs.",
         "Realistic surfaces are added."
       ]
     },

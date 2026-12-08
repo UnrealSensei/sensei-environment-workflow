@@ -68,6 +68,8 @@ The same photo of a wooden chest, default settings.
 
 ### The Tripo direct API
 
+*The workflow no longer uses the direct Tripo API: Tripo generation and retopology now run through the Marso add-on (Tripo H3.1 → Marso Retopology → Marso PBR). The lessons in this topic about the direct route, and the scripts they name under `sensei/scripts/tripo/` (removed), are kept as evidence; the findings about Tripo's meshes, UVs and targets still apply.*
+
 - **Direct API, not MCP:** there's no Tripo MCP in the registry. A 300-line standard-library client against `openapi.tripo3d.ai/v3` (`sensei/scripts/tripo/tripo_client.py`) covers generation, retopology, UV, texture and batches.
 - **Key platform trap:** keys from `developers.tripo3d.ai` (international, USD) only work on `openapi.tripo3d.ai`. The `.com` docs and API are the China platform and answer `401 Invalid API key`.
 

@@ -14,10 +14,6 @@
       "label": "Marso",
       "color": "#f46692"
     },
-    "tripo": {
-      "label": "Tripo",
-      "color": "#7bd389"
-    },
     "blender": {
       "label": "Blender",
       "color": "#6cb4ee"
@@ -427,38 +423,32 @@
     {
       "id": "tripo_gen",
       "phase": "4c",
-      "title": "Tripo generation",
-      "ai": "tripo",
-      "caption": "With your own Tripo key",
+      "title": "3D generation (Tripo through Marso)",
+      "ai": "marso",
+      "caption": "The usual way to make 3D",
       "x": 2720,
       "y": -130,
-      "detail": "Only with a Tripo key of your own: Tripo turns each photo into a model, several at a time.",
+      "detail": "Marso turns each approved photo into a 3D model with Tripo, several at a time. Hunyuan takes over if Tripo doesn't respond.",
       "settings": [
-        "use_tripo",
         "generator_default",
-        "poly_mode",
         "generated_poly",
         "batching",
         "use_marso",
         "use_3d_generation"
       ],
-      "link": "tools.md",
+      "link": "generated-intake.md",
       "steps": [
         "Send the approved photos together in one batch.",
         "Each object uses only its own approved photo.",
-        "A Marso generator takes over if Tripo doesn't respond."
+        "Tripo through Marso by default; Hunyuan takes over if Tripo doesn't respond."
       ],
       "glyph": {
         "big": "Tripo",
-        "small": "image → 3D model"
+        "small": "image → 3D model, through Marso"
       },
       "modes": {
         "no-marso": {
-          "steps": [
-            "Send the approved photos together in one batch.",
-            "Each object uses only its own approved photo.",
-            "Another 3D generator takes over if Tripo doesn't respond."
-          ]
+          "hidden": true
         },
         "no-gen": {
           "hidden": true
@@ -468,12 +458,12 @@
     {
       "id": "marso_gen",
       "phase": "4c",
-      "title": "3D generator (Marso)",
+      "title": "Backup 3D generator (Marso)",
       "ai": "marso",
-      "caption": "The usual way to make 3D",
+      "caption": "When Tripo can't, or another suits better",
       "x": 2720,
       "y": 100,
-      "detail": "Marso turns each approved photo into a 3D model: Hunyuan by default, Meshy or another when it suits an object better. The choice is written down.",
+      "detail": "When Tripo doesn't respond, or an object suits another model better: Hunyuan through Marso, or Meshy 7.1. The choice is written down.",
       "settings": [
         "generator_default",
         "generated_poly",
@@ -484,7 +474,7 @@
       "link": "lessons.md",
       "steps": [
         "The same photos, sent together in one batch.",
-        "Hunyuan by default; Meshy or another when it suits an object better.",
+        "Hunyuan by default; Meshy 7.1 when it suits an object better.",
         "The lowest detail option for small and medium objects.",
         "More detail only for a key object, with the reason written down."
       ],
@@ -513,29 +503,35 @@
     {
       "id": "smart_uv",
       "phase": "4c",
-      "title": "Tripo clean-up",
-      "ai": "tripo",
-      "caption": "Lighter, tidier models",
+      "title": "Marso retopology & UVs",
+      "ai": "marso",
+      "caption": "Clean, light mesh and clean UVs",
       "x": 2960,
       "y": -130,
       "glyph": {
-        "big": "Clean-up",
-        "small": "lighter mesh, texture layout",
+        "big": "Retopo",
+        "small": "clean mesh, clean UVs",
         "checker": true
       },
-      "detail": "Tripo rebuilds each model as a lighter, tidier mesh and lays out its texture space (retopology and UVs). Smaller objects get fewer polygons.",
-      "link": "settings.md",
+      "detail": "Marso rebuilds each Tripo model as a clean, light mesh, lays out new, clean texture space (UVs) and carries the colour across. Smaller objects get fewer polygons.",
+      "link": "generated-intake.md",
       "steps": [
-        "Polygon targets: small objects 10K, medium 20K, large set automatically.",
+        "Polygon targets: small objects 10K (very simple 5K), medium 20K, large set automatically.",
+        "Clean triangles; quads only when an object needs editing.",
+        "UV check: no folds and no tiny one-face islands; folds are repaired, never cut up.",
         "Compare before and after, close up as well.",
-        "Detail lost? Redo the clean-up in Tripo; models are never reduced in Blender."
+        "Detail lost? Run retopology again with a higher target; models are never reduced in Blender.",
+        "Needs a Marso plan with custom polygon counts; without it the model is kept as generated."
       ],
       "settings": [
-        "use_tripo",
         "poly_mode",
+        "use_marso",
         "use_3d_generation"
       ],
       "modes": {
+        "no-marso": {
+          "hidden": true
+        },
         "no-gen": {
           "hidden": true
         }
@@ -553,37 +549,21 @@
         "big": "Materials",
         "small": "realistic materials"
       },
-      "detail": "Marso gives every Tripo model a full set of realistic material maps (PBR). Tripo's own textures are kept so you can switch back.",
+      "detail": "Marso gives every Tripo model a full set of realistic material maps (PBR). Tripo's own texture is kept so you can switch back.",
       "settings": [
-        "use_tripo",
         "generated_texture",
         "use_marso",
         "use_3d_generation"
       ],
       "link": "generated-intake.md",
       "steps": [
-        "Keep a copy of Tripo's textures.",
+        "Keep a copy of Tripo's texture.",
         "Marso makes the full set of material maps.",
         "You can always switch back to Tripo's version."
       ],
       "modes": {
         "no-marso": {
-          "title": "Tripo's own texture",
-          "ai": "tripo",
-          "glyph": {
-            "big": "Texture",
-            "small": ""
-          },
-          "settings": [
-            "generated_texture",
-            "use_marso"
-          ],
-          "detail": "Each model keeps the texture Tripo made for it. Faults are fixed in place in Blender.",
-          "steps": [
-            "Tripo textures the model from its photo.",
-            "Check it close up and with its material.",
-            "Fix faulty spots in place in Blender."
-          ]
+          "hidden": true
         },
         "no-gen": {
           "hidden": true
@@ -645,7 +625,7 @@
         "Fix its size, which way it faces and its pivot point.",
         "Remove stray floating bits, nothing else.",
         "Check it with its materials and as a wireframe.",
-        "Too heavy? Generate a lighter version (on the Tripo route, redo its clean-up with a lower target).",
+        "Too heavy? Run Marso retopology again with a lower target, or generate a lighter version.",
         "Fix common generator mistakes: fake glass, garbled text, lumps."
       ],
       "img": "intake.jpg",
@@ -1453,6 +1433,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1469,7 +1450,9 @@
         "renders",
         "unreal",
         "pilot",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "One image is the target. The scene is built to match it, step by step, and you review three times: the image, the objects and the arranged scene.",
       "steps": [
@@ -1532,6 +1515,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1548,7 +1532,9 @@
         "renders",
         "unreal",
         "pilot",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "An existing Blender scene is the target. It's copied, checked and repaired rather than rebuilt.",
       "steps": [
@@ -1579,6 +1565,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1596,7 +1583,9 @@
         "unreal",
         "pilot",
         "expansion",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "Normally only what the image shows is built. On request, the rest of the place gets real content too.",
       "steps": [
@@ -1626,6 +1615,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1643,7 +1633,9 @@
         "unreal",
         "pilot",
         "kit",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "A matched scene can still build its repeating structure as a modular kit, if you ask.",
       "steps": [
@@ -1673,6 +1665,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1689,7 +1682,9 @@
         "renders",
         "unreal",
         "pilot",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "When you ask for a change, Claude does exactly that, without re-running whole stages.",
       "steps": [
@@ -1726,6 +1721,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1742,7 +1738,9 @@
         "renders",
         "unreal",
         "pilot",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "focus": [
         "marso_library",
@@ -1812,16 +1810,10 @@
       ]
     },
     {
-      "id": "with_tripo",
-      "title": "With a Tripo key",
-      "short": "Tripo key",
-      "setting": "use_tripo: on",
+      "id": "never_stop",
+      "title": "Never-stop run",
+      "setting": "review_mode: never-stop",
       "link": "settings.md",
-      "focus": [
-        "tripo_gen",
-        "smart_uv",
-        "tripo_pbr"
-      ],
       "nodes": [
         "idea",
         "brief",
@@ -1833,6 +1825,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1850,51 +1843,8 @@
         "unreal",
         "pilot",
         "set_piece",
-        "tripo_gen",
         "smart_uv",
         "tripo_pbr"
-      ],
-      "summary": "Only if you have a Tripo key of your own and tell Claude so. Tripo becomes the usual way to make 3D models, cleans them up into lighter meshes, and Marso gives them realistic materials. Without a key, Tripo isn't used or mentioned.",
-      "steps": [
-        "Tell Claude you have a Tripo key",
-        "Tripo makes the 3D models; Marso takes over if Tripo doesn't respond",
-        "Tripo cleans each model up into a lighter mesh",
-        "Marso materials on top, Tripo's own textures kept"
-      ]
-    },
-    {
-      "id": "never_stop",
-      "title": "Never-stop run",
-      "setting": "review_mode: never-stop",
-      "link": "settings.md",
-      "nodes": [
-        "idea",
-        "brief",
-        "reference",
-        "review_concept",
-        "shell",
-        "refcam",
-        "route",
-        "blockout",
-        "marso_library",
-        "proprefs",
-        "marso_gen",
-        "gen_retex",
-        "intake",
-        "repair",
-        "modelled",
-        "mod_retex",
-        "tileable",
-        "procedural",
-        "review_assets",
-        "dress",
-        "review_dressed",
-        "light",
-        "compare",
-        "renders",
-        "unreal",
-        "pilot",
-        "set_piece"
       ],
       "summary": "Runs start to finish without waiting at the reviews. Images still arrive at each one.",
       "steps": [
@@ -1925,6 +1875,7 @@
         "blockout",
         "marso_library",
         "proprefs",
+        "tripo_gen",
         "marso_gen",
         "gen_retex",
         "intake",
@@ -1944,13 +1895,15 @@
         "adopt_scene",
         "kit_first",
         "expansion",
-        "set_piece"
+        "set_piece",
+        "smart_uv",
+        "tripo_pbr"
       ],
       "summary": "Switches that change how a step works without changing the steps. Cards that glow have one.",
       "steps": [
         "Tools: Marso on or off, 3D generation on or off",
         "Style: photoreal or another look",
-        "Generator: Tripo, or a generator through Marso",
+        "Generator: Tripo through Marso, or a backup generator",
         "How detailed generated models are",
         "Marso materials or hand-built ones",
         "View through windows, insides of objects, library reuse",
@@ -2001,8 +1954,8 @@
     "poly_mode": [
       "How generated models are made lighter.",
       {
-        "auto": "Tripo's clean-up with a Tripo key, otherwise kept as generated",
-        "tripo-retopo": "on the Tripo route, Tripo cleans them up: small 10K, medium 20K",
+        "auto": "Marso retopology with Marso on, otherwise kept as generated",
+        "marso-retopo": "Marso rebuilds them with clean UVs: small 10K, medium 20K, large automatic",
         "as-delivered": "kept exactly as generated"
       }
     ],
@@ -2044,20 +1997,19 @@
     "generator_default": [
       "Which tool generates 3D models.",
       {
-        "auto": "Marso's generator (Hunyuan); Tripo only with your own Tripo key",
-        "hunyuan": "a generator through Marso (Hunyuan)",
+        "auto": "Tripo through Marso, with Hunyuan as backup",
+        "tripo": "Tripo through Marso, with Hunyuan as backup",
+        "hunyuan": "Hunyuan through Marso",
         "agent-choice": "Claude picks per object",
-        "meshy_7_1": "Meshy 7.1 through Marso",
-        "tripo": "Tripo, with a Marso generator as backup (needs your own key)"
+        "meshy_7_1": "Meshy 7.1 through Marso"
       }
     ],
     "generated_texture": [
       "How generated models get their materials.",
       {
-        "agent-choice": "the generator's texture or Marso's; Tripo models always get Marso materials",
+        "agent-choice": "Tripo models always get Marso materials; others keep their texture or Marso repaints them",
         "own": "keep the generator's texture",
-        "marso-retexture": "Marso repaints them",
-        "tripo-texture": "Tripo's texturing service (untested)"
+        "marso-retexture": "Marso repaints them"
       }
     ],
     "modelled_material": [
@@ -2160,8 +2112,8 @@
       "Whether Marso is used. When it is, its library is always checked before generating.",
       {
         "auto": "used when the Marso add-on is installed; never installed for you",
-        "on": "Marso for images, materials, the library and backup generation",
-        "off": "no Marso: any image AI, a generator you have, materials made in Blender"
+        "on": "Marso for images, 3D generation (Tripo and its backups), retopology, materials and the library",
+        "off": "no Marso and no Tripo: any image AI, a generator you have, materials made in Blender"
       }
     ],
     "use_3d_generation": [
@@ -2169,13 +2121,6 @@
       {
         "on": "model or generate, object by object",
         "off": "scripted modelling only; Marso library models still allowed"
-      }
-    ],
-    "use_tripo": [
-      "Whether Tripo is used. Off unless you have a Tripo key of your own.",
-      {
-        "off": "no Tripo, and Claude doesn't bring it up",
-        "on": "you have a key: Tripo makes and cleans up the 3D models"
       }
     ],
     "final_target": [

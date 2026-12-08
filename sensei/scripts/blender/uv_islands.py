@@ -9,8 +9,8 @@
 **Per-face UVs are never acceptable.** A texture painted or baked onto islands of one to three faces shows a seam at
 every polygon, bleeds at every mip level and cannot be painted or edited by hand. Even a plain Smart UV project is
 better. The usual cause: a script that lowers Smart UV's angle limit until no face overlaps, then cuts every remaining
-folded face out as its own island. Generated meshes arrive with usable islands (Tripo's Smart UV: well under 1 % of
-faces in tiny islands); keep them and repair only what folds.
+folded face out as its own island. Retopologised meshes arrive with usable islands (Tripo's Smart UV had well under 1 % of
+faces in tiny islands; Marso Retopology's are checked the same way); keep them and repair only what folds.
 
 Thresholds: a mesh is **fragmented** when more than MAX_SMALL (5 %) of its faces sit in islands of SMALL_FACES (3) faces
 or fewer, and **overlapping** when any UV face overlaps another (Marso PBR refuses overlaps, bakes smear across them).

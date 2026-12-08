@@ -3,7 +3,8 @@
   intake(raw, asset_id, env_prefix, size=(axis, metres), tier_px=2048, tri_budget=None, rot_z_deg=0,
          textures_dir="textures", hero_reason=None)
   budget_report()            # every working copy in 30_Generated against its size class
-  route="tripo-retopo"       # a Tripo retopologised mesh: checked against RETOPO_CEILING (small 10K, medium 20K)
+  route="marso-retopo"       # a Marso Retopology working copy: checked against RETOPO_CEILING (small 10K, medium 20K)
+                             # ("tripo-retopo", the old name, is still accepted)
 
   1. Moves the raw import (object `raw`, as the Marso add-on imported it) to 30_Generated_source and hides it.
   2. Makes a working copy `<env_prefix>_gen_<asset_id>_v01` in 30_Generated with its own mesh data.
@@ -14,7 +15,7 @@
      scratch copy, deleted from the unwelded mesh). **It never welds, merges or decimates the mesh**:
      welding by distance scrambles the imported shading normals and swirls the texture (seen on a woven basket and
      a chair); decimating does the same. The generator's mesh is kept as delivered; a lighter
-     version only comes from Tripo Smart Retopology.
+     version only comes from Marso Retopology (clean topology and clean UVs, done by Marso, never in Blender).
   6. No polygon reduction, but the count is checked against the prop's size: the report
      carries `size_class` (largest side: small up to 0.5 m, medium up to 1.5 m, large above), `tri_ceiling` and
      `over_budget`. Props of every size are generated at the lowest polygon option the model offers
@@ -54,9 +55,10 @@ LOWEST_OPTION_TRIS = 40_000     # the lowest polygon option of Tripo H3.1 and Hu
 TRI_CEILING = {"small": LOWEST_OPTION_TRIS, "medium": LOWEST_OPTION_TRIS, "large": LOWEST_OPTION_TRIS}
 # Targets if the Tripo P2 pilot holds (then they replace the ceilings above for that model): not in force yet
 P2_TARGET = {"small": 5_000, "medium": 20_000}
-# poly_mode tripo-retopo: the retopologised working copy's targets by size class.
+# poly_mode marso-retopo: the retopologised working copy's targets by size class.
 # Composite piles take "medium" whatever their size: pass tri_budget=20000 with hero_reason="composite pile".
-RETOPO_CEILING = {"small": 10_000, "medium": 20_000, "large": None}   # large: Tripo's adaptive count
+RETOPO_CEILING = {"small": 10_000, "medium": 20_000, "large": None}   # large: Marso's adaptive count
+RETOPO_ROUTES = ("marso-retopo", "tripo-retopo")   # "tripo-retopo": the old name of the same check
 BUDGET_TOLERANCE = 1.10         # a generator's count lands near its option, not on it
 
 
@@ -270,10 +272,10 @@ def size_class(dims):
 
 def poly_budget(dims, tris, tri_budget=None, hero_reason=None, route=None):
     """The size-class check of one generated prop: {"size_class", "tri_ceiling", "over_budget", "budget_note"}.
-    `tri_budget` above the class ceiling counts only with `hero_reason`. route="tripo-retopo" checks against the
+    `tri_budget` above the class ceiling counts only with `hero_reason`. route="marso-retopo" checks against the
     retopology targets (RETOPO_CEILING) instead of the generation option."""
     cls = size_class(dims)
-    retopo = route == "tripo-retopo"
+    retopo = route in RETOPO_ROUTES
     ceiling, note = (RETOPO_CEILING if retopo else TRI_CEILING)[cls], ""
     if tri_budget:
         if ceiling is None or tri_budget <= ceiling:
@@ -287,11 +289,11 @@ def poly_budget(dims, tris, tri_budget=None, hero_reason=None, route=None):
     if over:
         note = (note + "; " if note else "") + (
             f"{tris:,} triangles on a {cls} prop (largest side {max(dims):.2f} m), ceiling {ceiling:,}: " + (
-                "run Tripo retopology again at a lower face_limit" if retopo else
+                "run Marso retopology again at a lower face_limit" if retopo else
                 "generate it again at a lower polygon option (within the regeneration limit)") +
             ", never reduce it in Blender")
     elif ceiling is None and not note:
-        note = "large prop on the Tripo retopology route: Tripo's adaptive count; record it in the manifest"
+        note = "large prop on Marso retopology: Marso's adaptive count; record it in the manifest"
     return {"size_class": cls, "tri_ceiling": ceiling, "over_budget": bool(over), "budget_note": note}
 
 

@@ -760,7 +760,7 @@ details[open] > .wf-set-s::after { transform: rotate(180deg); }
     edges.forEach(e => e.el.classList.toggle('var-hidden', hid(e.from) || hid(e.to) || !toolsMatch(e.when)));
     alts.forEach(t => { const h = hid(t.a) || hid(t.b) || !toolsMatch(t.when); t.line.classList.toggle('var-hidden', h); t.pill.classList.toggle('var-hidden', h); });
     loops.forEach(l => { const h = hid(l.from) || hid(l.to); l.el.classList.toggle('var-hidden', h); l.label_el.classList.toggle('var-hidden', h); });
-    // The legend lists only the tools of the cards on screen (Tripo shows only in the Tripo-key variation).
+    // The legend lists only the tools of the cards on screen (e.g. "Other 3D generator" only without Marso).
     drawLegend(new Set(DATA.nodes.filter(n => !hid(n.id)).map(n => n.ai)));
   }
   DATA.nodes.forEach(n => { n._base = {title: n.title, ai: n.ai, detail: n.detail, steps: n.steps, settings: n.settings, glyph: n.glyph, thumb: n.thumb}; });
