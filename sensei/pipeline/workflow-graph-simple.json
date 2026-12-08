@@ -1,13 +1,13 @@
 {
   "title": "Sensei Environment Workflow",
-  "about": "The Simple view of workflow-graph.html, the default: fewer cards, plain titles, one branch point (generate with AI or Claude models it in Blender). The Advanced view is workflow-graph.json, unchanged. A card can borrow an Advanced card's picture with \"thumb_from\". Edit this file, then run: python sensei/scripts/build_workflow_graph.py",
+  "about": "The Simple view of workflow-graph.html, the default: fewer cards, plain titles, one branch point (generate with AI or the AI models it in Blender). The Advanced view is workflow-graph.json, unchanged. A card can borrow an Advanced card's picture with \"thumb_from\". Edit this file, then run: python sensei/scripts/build_workflow_graph.py",
   "ais": {
     "user": {
       "label": "You",
       "color": "#ffc444"
     },
     "claude": {
-      "label": "Claude",
+      "label": "AI agent",
       "color": "#ff6144"
     },
     "ai": {
@@ -35,11 +35,11 @@
       "glyph": {
         "big": "Idea"
       },
-      "detail": "Tell Claude what place you want: a room, a street, a landscape. You never need to open Blender. Your word comes first: you can change anything at any point.",
+      "detail": "Tell the AI what place you want: a room, a street, a landscape. You never need to open Blender. Your word comes first: you can change anything at any point.",
       "steps": [
         "Describe the place: what it is, its era and mood.",
         "Share any pictures you already have.",
-        "Claude writes a short plan from it."
+        "The AI writes a short plan from it."
       ]
     },
     {
@@ -51,31 +51,15 @@
       "thumb_from": "reference",
       "detail": "One picture of the finished place. Everything after this is built to match it.",
       "steps": [
-        "Your own picture, if you have one.",
-        "Otherwise AI paints one from the plan."
-      ]
-    },
-    {
-      "id": "review_image",
-      "title": "You review the image",
-      "ai": "user",
-      "badge": "You review",
-      "x": 540,
-      "y": 290,
-      "glyph": {
-        "big": "OK?"
-      },
-      "detail": "Nothing is built until you're happy with the picture.",
-      "steps": [
-        "Approve it, or ask for changes.",
-        "Changes go back to the picture."
+        "Your own picture, if you have one: used as it is.",
+        "Otherwise AI paints one from the plan, and you approve it."
       ]
     },
     {
       "id": "layout",
       "title": "Grey layout",
       "ai": "blender",
-      "x": 780,
+      "x": 540,
       "y": 290,
       "thumb_from": "blockout",
       "detail": "The place built roughly in grey, at real size: walls, floor, and a grey box for every object, lined up with the picture.",
@@ -87,6 +71,22 @@
       ]
     },
     {
+      "id": "review_layout",
+      "title": "You review the layout",
+      "ai": "user",
+      "badge": "You review",
+      "x": 780,
+      "y": 290,
+      "glyph": {
+        "big": "OK?"
+      },
+      "detail": "You check the grey layout from the picture's camera before anything is built: framing, scale and where everything sits.",
+      "steps": [
+        "Approve it, or ask for changes.",
+        "Changes go back to the layout."
+      ]
+    },
+    {
       "id": "plan_objects",
       "title": "Model or generate?",
       "ai": "claude",
@@ -95,14 +95,14 @@
       "glyph": {
         "big": "?"
       },
-      "detail": "Claude lists every object and decides how to make each one. The question is how hard the shape is.",
+      "detail": "The AI lists every object and decides how to make each one. The question is how hard the shape is.",
       "steps": [
         "List every object in the picture.",
         "Reuse anything already made before.",
         {
           "t": "Choose how to make the rest",
           "s": [
-            "Simple shape (a box, a cup, a lamp) → Claude models it in Blender.",
+            "Simple shape (a box, a cup, a lamp) → the AI models it in Blender.",
             "Complex shape (a sofa, a machine, a plant) → generate with AI."
           ]
         }
@@ -139,12 +139,12 @@
     },
     {
       "id": "script",
-      "title": "Claude models it in Blender",
+      "title": "AI models it in Blender",
       "ai": "blender",
       "x": 1380,
       "y": 460,
       "thumb_from": "modelled",
-      "detail": "For simple shapes: Claude writes the object in Blender as a script. Exact, clean and easy to change.",
+      "detail": "For simple shapes: the AI writes the object in Blender as a script. Exact, clean and easy to change.",
       "steps": [
         "Gather a picture of the shape.",
         "Model it in Blender.",
@@ -194,26 +194,10 @@
       ]
     },
     {
-      "id": "review_scene",
-      "title": "You review the scene",
-      "ai": "user",
-      "badge": "You review",
-      "x": 2460,
-      "y": 290,
-      "glyph": {
-        "big": "OK?"
-      },
-      "detail": "You compare the arranged scene with the picture before it's lit.",
-      "steps": [
-        "Approve it, or ask for changes.",
-        "Changes go back to arranging."
-      ]
-    },
-    {
       "id": "light",
       "title": "Light and compare",
       "ai": "blender",
-      "x": 2700,
+      "x": 2460,
       "y": 290,
       "thumb_from": "light",
       "detail": "Lit like the picture, then compared side by side with it. Fixed and compared again until it's close.",
@@ -221,6 +205,22 @@
         "Sun, lamps and sky set like the picture.",
         "Render and picture side by side.",
         "Repeat until it's close."
+      ]
+    },
+    {
+      "id": "review_scene",
+      "title": "You review the lit scene",
+      "ai": "user",
+      "badge": "You review",
+      "x": 2700,
+      "y": 290,
+      "glyph": {
+        "big": "OK?"
+      },
+      "detail": "You see the finished, lit scene next to the picture before the final render and Unreal.",
+      "steps": [
+        "Approve it, or ask for changes.",
+        "Changes go back to arranging or lighting."
       ]
     },
     {
@@ -258,14 +258,14 @@
     ],
     [
       "reference",
-      "review_image"
-    ],
-    [
-      "review_image",
       "layout"
     ],
     [
       "layout",
+      "review_layout"
+    ],
+    [
+      "review_layout",
       "plan_objects"
     ],
     [
@@ -298,14 +298,14 @@
     ],
     [
       "arrange",
-      "review_scene"
-    ],
-    [
-      "review_scene",
       "light"
     ],
     [
       "light",
+      "review_scene"
+    ],
+    [
+      "review_scene",
       "final"
     ],
     [
@@ -321,10 +321,10 @@
   ],
   "loops": [
     {
-      "from": "review_image",
-      "to": "reference",
+      "from": "review_layout",
+      "to": "layout",
       "label": "changes",
-      "why": "You ask for changes: the picture is adjusted or made again."
+      "why": "You ask for changes: the layout or the camera is adjusted."
     },
     {
       "from": "repair",
@@ -342,7 +342,7 @@
       "from": "review_scene",
       "to": "arrange",
       "label": "changes",
-      "why": "Your feedback goes back into arranging."
+      "why": "Your feedback goes back into arranging or lighting."
     },
     {
       "from": "light",

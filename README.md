@@ -17,7 +17,7 @@ It installs into your own project folder, empty or not, and never removes or rep
 5. **It dresses the scene, then lights it** until a side-by-side with the reference matches.
 6. **Optionally, it exports to Unreal Engine**, with Nanite meshes, material instances and lighting rebuilt from the Blender setup.
 
-By default it stops three times for your review: after the reference image, after the asset pass and after the dressed scene. Tell it not to stop (`review_mode: never-stop`) and it runs end to end, sending renders at each point. Whatever you tell it in chat overrides any rule in here.
+By default it stops three times for your review: after the grey layout, after the asset pass and after the lit scene, before the final renders and Unreal. If it generated the reference image itself, you pick that first; a picture you bring is used as is. Tell it not to stop (`review_mode: never-stop`) and it runs end to end, sending renders at each point. Whatever you tell it in chat overrides any rule in here.
 
 The full guide is [`sensei/pipeline/PIPELINE.md`](sensei/pipeline/PIPELINE.md). The rules are in [`sensei/WORKFLOW.md`](sensei/WORKFLOW.md) (the short version the agent loads every session) and [`sensei/pipeline/rules.md`](sensei/pipeline/rules.md) (full text).
 

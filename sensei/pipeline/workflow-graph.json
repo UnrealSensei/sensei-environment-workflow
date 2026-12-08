@@ -7,7 +7,7 @@
       "color": "#ffc444"
     },
     "claude": {
-      "label": "Claude",
+      "label": "AI agent",
       "color": "#ff6144"
     },
     "marso": {
@@ -66,7 +66,7 @@
         "big": "brief.md",
         "small": "what the reference shows"
       },
-      "detail": "Claude sets up the project and notes any settings that differ from the usual. Once the reference image is chosen, it describes the place, its real size and its main parts.",
+      "detail": "The AI sets up the project and notes any settings that differ from the usual. Once the reference image is chosen, it describes the place, its real size and its main parts.",
       "link": "PIPELINE.md",
       "steps": [
         "Set up the environment's folder.",
@@ -174,22 +174,23 @@
       "phase": "0",
       "title": "Review: the image",
       "ai": "user",
-      "caption": "You approve the image",
+      "caption": "Only if the AI made or rendered the picture",
       "x": 780,
       "y": 290,
       "glyph": {
         "big": "Review",
         "small": "reference + brief"
       },
-      "detail": "You approve the image and the brief. After that, they change only if you ask.",
+      "detail": "Only when the AI made or rendered the reference: a generated image, or the render of an existing Blender scene. You approve it (and the camera) with the brief. A picture you bring is used as it is, with no review. After that, the image changes only if you ask.",
       "settings": [
         "review_mode"
       ],
       "link": "settings.md",
       "steps": [
-        "Claude sends the image and brief.",
+        "Your own picture: no review, it goes straight on.",
+        "A generated image or a scene render: the AI sends it with the brief.",
         "You approve or ask for changes.",
-        "In never-stop mode, Claude keeps going and folds in your feedback later."
+        "In never-stop mode, the AI keeps going and folds in your feedback later."
       ]
     },
     {
@@ -201,7 +202,7 @@
       "x": 1260,
       "y": 290,
       "img": "shell.jpg",
-      "detail": "Claude builds the main structure in plain grey with scripts: walls, floors, ground and buildings. Plain walls continue past the edges of the picture so the light behaves, and a first light goes in.",
+      "detail": "The AI builds the main structure in plain grey with scripts: walls, floors, ground and buildings. Plain walls continue past the edges of the picture so the light behaves, and a first light goes in.",
       "settings": [
         "coverage",
         "small_glass"
@@ -240,7 +241,7 @@
       "caption": "Reuse, model or generate",
       "x": 1500,
       "y": 290,
-      "detail": "Claude lists every object, counts repeated ones once, reuses what's already in the library, and decides for each of the rest: model it or generate it with AI.",
+      "detail": "The AI lists every object, counts repeated ones once, reuses what's already in the library, and decides for each of the rest: model it or generate it with AI.",
       "link": "../AGENTS.md",
       "settings": [
         "library_reuse",
@@ -342,9 +343,32 @@
         "Compare with the reference and adjust.",
         "Check nothing floats or sinks.",
         "Each box's size becomes the object's target size.",
-        "Lock the layout."
+        "Send it to you for review."
       ],
       "img": "blockout.jpg"
+    },
+    {
+      "id": "review_layout",
+      "phase": "2b",
+      "title": "Review: the layout",
+      "ai": "user",
+      "caption": "You approve the grey layout",
+      "x": 2000,
+      "y": 290,
+      "glyph": {
+        "big": "Review",
+        "small": "grey layout"
+      },
+      "detail": "You check the grey layout from the reference camera before anything is built: framing, scale and where every object sits. Once approved, the camera and layout are locked.",
+      "settings": [
+        "review_mode"
+      ],
+      "link": "settings.md",
+      "steps": [
+        "The AI sends the grey layout next to the reference.",
+        "You approve or ask for changes.",
+        "Approved box sizes become each object's target size."
+      ]
     },
     {
       "id": "marso_library",
@@ -352,7 +376,7 @@
       "title": "Marso Library",
       "ai": "marso",
       "caption": "Check before generating",
-      "x": 2240,
+      "x": 2480,
       "y": 20,
       "glyph": {
         "big": "Library",
@@ -363,7 +387,7 @@
         "use_marso",
         "library_reuse"
       ],
-      "detail": "Before anything is generated, Claude searches the Marso library. A good match is reused; only what's missing goes on to be generated.",
+      "detail": "Before anything is generated, the AI searches the Marso library. A good match is reused; only what's missing goes on to be generated.",
       "steps": [
         "Search the Marso library for every object that would be generated.",
         "A good match is brought in and checked like a generated model.",
@@ -389,7 +413,7 @@
       "title": "Prop reference images",
       "ai": "marso",
       "caption": "One clean photo per object",
-      "x": 2480,
+      "x": 2720,
       "y": 20,
       "img": "proprefs.jpg",
       "detail": "A clean photo of each object that will be generated, in the style of the reference. Bad photos are made again before any 3D work.",
@@ -426,7 +450,7 @@
       "title": "3D generation (Tripo through Marso)",
       "ai": "marso",
       "caption": "The usual way to make 3D",
-      "x": 2720,
+      "x": 2960,
       "y": -130,
       "detail": "Marso turns each approved photo into a 3D model with Tripo, several at a time. Hunyuan takes over if Tripo doesn't respond.",
       "settings": [
@@ -461,7 +485,7 @@
       "title": "Backup 3D generator (Marso)",
       "ai": "marso",
       "caption": "When Tripo can't, or another suits better",
-      "x": 2720,
+      "x": 2960,
       "y": 100,
       "detail": "When Tripo doesn't respond, or an object suits another model better: Hunyuan through Marso, or Meshy 7.1. The choice is written down.",
       "settings": [
@@ -506,7 +530,7 @@
       "title": "Marso retopology & UVs",
       "ai": "marso",
       "caption": "Clean, light mesh and clean UVs",
-      "x": 2960,
+      "x": 3200,
       "y": -130,
       "glyph": {
         "big": "Retopo",
@@ -543,7 +567,7 @@
       "title": "Marso materials (Tripo models)",
       "ai": "marso",
       "caption": "Realistic materials, originals kept",
-      "x": 3200,
+      "x": 3440,
       "y": -130,
       "glyph": {
         "big": "Materials",
@@ -576,7 +600,7 @@
       "title": "Marso Retexture",
       "ai": "marso",
       "caption": "Repaints models to fit the scene",
-      "x": 3200,
+      "x": 3440,
       "y": 100,
       "detail": "For models from the Marso generators: their own texture is kept if it's good, or Marso repaints it to fit the scene.",
       "settings": [
@@ -610,7 +634,7 @@
       "title": "Check generated models",
       "ai": "blender",
       "caption": "Size, position and a close look",
-      "x": 3440,
+      "x": 3680,
       "y": 35,
       "detail": "Each generated model is scaled, positioned and checked. Its mesh is never reduced in Blender.",
       "settings": [
@@ -650,7 +674,7 @@
       "title": "Repair",
       "ai": "blender",
       "caption": "Fix only what's broken",
-      "x": 3680,
+      "x": 3920,
       "y": 35,
       "img": "repair.jpg",
       "detail": "Only when something is wrong: broken parts are rebuilt and faulty spots in the material fixed. If it can't be fixed, it's generated again (twice at most).",
@@ -684,10 +708,10 @@
       "title": "Scripted modelling",
       "ai": "blender",
       "caption": "Simple, exact or moving objects",
-      "x": 2240,
+      "x": 2480,
       "y": 600,
       "img": "modelled.jpg",
-      "detail": "Claude builds simple, exact or moving objects in Blender with scripts: clean shapes and smooth curves, ready for materials.",
+      "detail": "The AI builds simple, exact or moving objects in Blender with scripts: clean shapes and smooth curves, ready for materials.",
       "link": "../marso-skills-development/skills/blender/marso-blender-asset/SKILL.md",
       "steps": [
         "Gather a reference for the shape.",
@@ -698,7 +722,7 @@
       ],
       "modes": {
         "no-gen": {
-          "detail": "Claude scripts every object in Blender, including the detailed and organic ones that would otherwise be generated.",
+          "detail": "The AI scripts every object in Blender, including the detailed and organic ones that would otherwise be generated.",
           "steps": [
             "Gather a reference for the shape.",
             "Model every detail that changes its outline; organic shapes get extra detail.",
@@ -718,7 +742,7 @@
       "title": "Marso Retexture",
       "ai": "marso",
       "caption": "The usual material for modelled objects",
-      "x": 4160,
+      "x": 4400,
       "y": 520,
       "img": "mod_retex.jpg",
       "detail": "The usual material for modelled objects: Marso paints a full realistic material from a short description.",
@@ -747,7 +771,7 @@
       "title": "Marso tileable material",
       "ai": "marso",
       "caption": "For floors, walls and ground",
-      "x": 4160,
+      "x": 4400,
       "y": 750,
       "img": "tileable.jpg",
       "detail": "The usual material for floors, walls and natural surfaces: Marso turns a sample image into a seamless texture laid at real size.",
@@ -793,7 +817,7 @@
       "title": "Hand-built materials",
       "ai": "blender",
       "caption": "Glass, plain metal, exact patterns",
-      "x": 4160,
+      "x": 4400,
       "y": 980,
       "img": "procedural.jpg",
       "detail": "Materials built by hand for plain surfaces, exact patterns and small variations: glass, lamps, plain metal, tile grids.",
@@ -827,7 +851,7 @@
       "title": "Review: the objects",
       "ai": "user",
       "caption": "You approve the objects",
-      "x": 3920,
+      "x": 4160,
       "y": 290,
       "detail": "You review the objects: modelled ones in plain grey, generated ones with their materials. Once approved, they're locked.",
       "settings": [
@@ -836,7 +860,7 @@
       ],
       "link": "settings.md",
       "steps": [
-        "Claude sends review images.",
+        "The AI sends review images.",
         "You approve or give feedback.",
         "Approved objects replace their grey boxes.",
         "Reusable ones are saved to the library."
@@ -857,7 +881,7 @@
       "title": "Arrange the scene",
       "ai": "blender",
       "caption": "Big pieces first, clutter last",
-      "x": 4400,
+      "x": 4640,
       "y": 290,
       "img": "dress.jpg",
       "detail": "Everything else goes in, large to small: furniture, props, clutter, then wear and details. Checked against the reference after each pass.",
@@ -868,30 +892,7 @@
         "Copies vary slightly so they don't look identical.",
         "Check placement and compare after every pass.",
         "Look close up and low.",
-        "A full check before you see it."
-      ]
-    },
-    {
-      "id": "review_dressed",
-      "phase": "7",
-      "title": "Review: the scene",
-      "ai": "user",
-      "caption": "You approve the arranged scene",
-      "x": 4880,
-      "y": 290,
-      "glyph": {
-        "big": "Review",
-        "small": "dressed scene"
-      },
-      "detail": "You review the arranged scene next to the reference. Once approved, materials and placement are locked.",
-      "settings": [
-        "review_mode"
-      ],
-      "link": "settings.md",
-      "steps": [
-        "Claude sends the comparison and notes.",
-        "You approve or give feedback.",
-        "From here on, lighting can't move objects or change materials."
+        "A full check before lighting."
       ]
     },
     {
@@ -900,7 +901,7 @@
       "title": "Light like the reference",
       "ai": "blender",
       "caption": "Read from the reference image",
-      "detail": "Claude reads the light in the reference and rebuilds it: main light, fill, lamps, and the view through windows.",
+      "detail": "The AI reads the light in the reference and rebuilds it: main light, fill, lamps, and the view through windows.",
       "settings": [
         "backdrop",
         "renderer"
@@ -913,7 +914,7 @@
         "Describe the image's light: direction, colour and contrast.",
         "Add lights in order: main light, fill, lamps, then colour grading.",
         "Haze or fog only if the reference shows it.",
-        "Materials stay locked."
+        "Objects and materials stay as approved."
       ],
       "img": "light.jpg"
     },
@@ -941,12 +942,36 @@
       ]
     },
     {
+      "id": "review_dressed",
+      "phase": "8",
+      "title": "Review: the lit scene",
+      "ai": "user",
+      "caption": "You approve the lit scene",
+      "x": 5600,
+      "y": 290,
+      "glyph": {
+        "big": "Review",
+        "small": "lit scene"
+      },
+      "detail": "You review the finished, lit scene next to the reference before the final render and Unreal. Once approved, placement, materials and lighting are locked.",
+      "settings": [
+        "review_mode"
+      ],
+      "link": "settings.md",
+      "steps": [
+        "The AI sends the comparison and notes.",
+        "You approve or give feedback.",
+        "Feedback goes back to arranging or lighting.",
+        "After your OK: the final render, then Unreal."
+      ]
+    },
+    {
       "id": "renders",
       "phase": "8",
       "title": "Final Blender render",
       "ai": "blender",
       "caption": "The finished image",
-      "x": 5600,
+      "x": 5840,
       "y": 290,
       "img": "renders.jpg",
       "detail": "Last checks and the final render from the reference camera. Unreal is matched to this image.",
@@ -968,7 +993,7 @@
       "title": "Send to Unreal",
       "ai": "unreal",
       "caption": "Rebuild and relight in Unreal",
-      "x": 5840,
+      "x": 6080,
       "y": 290,
       "detail": "The scene is sent to Unreal Engine, its lighting is rebuilt there, and it's matched to the final Blender render. Your own edits in Unreal always win.",
       "settings": [
@@ -993,7 +1018,7 @@
       "title": "Pilot: test one of each",
       "ai": "claude",
       "caption": "One modelled, one generated, fully finished",
-      "x": 2000,
+      "x": 2240,
       "y": 290,
       "glyph": {
         "big": "Pilot",
@@ -1024,7 +1049,7 @@
       "title": "Set piece",
       "ai": "blender",
       "caption": "One object of many repeated parts",
-      "x": 2240,
+      "x": 2480,
       "y": 830,
       "glyph": {
         "big": "Set piece",
@@ -1055,7 +1080,7 @@
       "title": "Kit (on request)",
       "ai": "blender",
       "caption": "Snap-together parts, on request",
-      "x": 2240,
+      "x": 2480,
       "y": 1060,
       "glyph": {
         "big": "Kit",
@@ -1077,7 +1102,7 @@
       "title": "Beyond the reference",
       "ai": "blender",
       "caption": "On request: the unseen parts of the place",
-      "x": 4640,
+      "x": 4880,
       "y": 520,
       "settings": [
         "coverage"
@@ -1111,7 +1136,12 @@
     ],
     [
       "reference",
-      "review_concept"
+      "refcam"
+    ],
+    [
+      "reference",
+      "review_concept",
+      "fallback"
     ],
     [
       "adopt_scene",
@@ -1174,15 +1204,15 @@
       "review_assets"
     ],
     [
-      "review_dressed",
-      "light"
-    ],
-    [
       "light",
       "compare"
     ],
     [
       "compare",
+      "review_dressed"
+    ],
+    [
+      "review_dressed",
       "renders"
     ],
     [
@@ -1191,6 +1221,10 @@
     ],
     [
       "blockout",
+      "review_layout"
+    ],
+    [
+      "review_layout",
       "pilot"
     ],
     [
@@ -1239,7 +1273,7 @@
     ],
     [
       "dress",
-      "review_dressed"
+      "light"
     ],
     [
       "dress",
@@ -1248,7 +1282,7 @@
     ],
     [
       "expansion",
-      "review_dressed",
+      "light",
       "fallback"
     ],
     [
@@ -1362,6 +1396,12 @@
       "why": "Adjust the boxes and compare again until they look right."
     },
     {
+      "from": "review_layout",
+      "to": "blockout",
+      "label": "feedback",
+      "why": "You ask for changes: the boxes or the camera are adjusted."
+    },
+    {
       "from": "repair",
       "to": "proprefs",
       "label": "regenerate (max 2)",
@@ -1383,7 +1423,7 @@
       "from": "review_dressed",
       "to": "dress",
       "label": "feedback",
-      "why": "Layout feedback goes back into dressing."
+      "why": "Your feedback goes back into arranging or lighting."
     },
     {
       "from": "compare",
@@ -1431,6 +1471,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1454,15 +1495,16 @@
         "smart_uv",
         "tripo_pbr"
       ],
-      "summary": "One image is the target. The scene is built to match it, step by step, and you review three times: the image, the objects and the arranged scene.",
+      "summary": "One image is the target. The scene is built to match it, step by step, and you review three times: the grey layout, the objects and the lit scene (and the image too, if the AI made it).",
       "steps": [
-        "Reference image and brief → you review",
+        "Reference image and brief (you review it only if the AI made it)",
         "Grey layout and the reference camera",
-        "List objects, grey boxes, a test run",
-        "Build the objects → you review",
+        "List objects, grey boxes → you review",
+        "A test run, then build the objects → you review",
         "Materials",
-        "Arrange the scene → you review",
-        "Light it to match, final render",
+        "Arrange the scene",
+        "Light it to match → you review",
+        "Final render",
         "Send to Unreal and match"
       ],
       "focus": [],
@@ -1513,6 +1555,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1563,6 +1606,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1613,6 +1657,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1663,6 +1708,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1686,7 +1732,7 @@
         "smart_uv",
         "tripo_pbr"
       ],
-      "summary": "When you ask for a change, Claude does exactly that, without re-running whole stages.",
+      "summary": "When you ask for a change, the AI does exactly that, without re-running whole stages.",
       "steps": [
         "Your own changes are never touched",
         "Only what you named changes",
@@ -1719,6 +1765,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1747,7 +1794,7 @@
         "modelled",
         "intake"
       ],
-      "summary": "Nothing is generated in 3D. Claude models everything, but still checks the Marso library first and reuses what fits. Untested.",
+      "summary": "Nothing is generated in 3D. The AI models everything, but still checks the Marso library first and reuses what fits. Untested.",
       "steps": [
         "The generation cards are hidden",
         "Marso library first; a good match is reused",
@@ -1775,6 +1822,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "marso_gen",
@@ -1823,6 +1871,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1848,12 +1897,14 @@
       ],
       "summary": "Runs start to finish without waiting at the reviews. Images still arrive at each one.",
       "steps": [
-        "Reference: images sent, no wait",
-        "Assets: images sent, no wait",
-        "Dressed scene: images sent, no wait"
+        "Reference (if the AI made or rendered it): images sent, no wait",
+        "Grey layout: images sent, no wait",
+        "Objects: images sent, no wait",
+        "Lit scene: images sent, no wait"
       ],
       "focus": [
         "review_concept",
+        "review_layout",
         "review_assets",
         "review_dressed"
       ],
@@ -1873,6 +1924,7 @@
         "refcam",
         "route",
         "blockout",
+        "review_layout",
         "marso_library",
         "proprefs",
         "tripo_gen",
@@ -1926,6 +1978,7 @@
         "mod_retex",
         "tileable",
         "procedural",
+        "review_layout",
         "review_assets",
         "review_dressed",
         "light",
@@ -1945,7 +1998,7 @@
       }
     ],
     "review_mode": [
-      "Whether Claude waits for your OK at each review.",
+      "Whether the AI waits for your OK at each review.",
       {
         "stop-all": "wait at each review",
         "never-stop": "keep going, still send images"
@@ -2000,7 +2053,7 @@
         "auto": "Tripo through Marso, with Hunyuan as backup",
         "tripo": "Tripo through Marso, with Hunyuan as backup",
         "hunyuan": "Hunyuan through Marso",
-        "agent-choice": "Claude picks per object",
+        "agent-choice": "The AI picks per object",
         "meshy_7_1": "Meshy 7.1 through Marso"
       }
     ],

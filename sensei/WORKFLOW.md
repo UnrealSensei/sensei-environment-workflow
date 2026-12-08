@@ -41,7 +41,7 @@ Sensei Environment Workflow builds complete 3D environments of any kind (interio
 ## Working style
 
 - Act autonomously. Do routine steps (collections, checkpoints, naming, UV audits, comparison renders, prop reference images, the generation jobs the current phase calls for) without asking. Ask only when a choice materially changes the result and the brief doesn't settle it.
-- **The user's review points** are the reference image, the asset pass and the dressed scene. Send renders and reference comparisons at each one. With `review_mode: stop-all` (the default), wait for approval before the next phase; with `never-stop`, keep going and fold in feedback when it arrives. **Lighting and camera are the agent's to own**: match them to the reference, then present the comparison.
+- **The user's review points** are the grey layout (after the proxy blockout), the asset pass and the lit scene (after lighting, before the final renders and Unreal), plus the reference image when the agent generated or rendered it (a picture the user brings is the target as is, with no review). Send renders and reference comparisons at each one. With `review_mode: stop-all` (the default), wait for approval before the next phase; with `never-stop`, keep going and fold in feedback when it arrives. **Lighting and camera are the agent's to own**: match them to the reference, then present them at the layout and lit-scene reviews.
 - Don't add credit or pricing confirmations (consistent with the Marso skills). Avoid wasteful regeneration: diagnose, then repair.
 - Matching from `cam_reference` isn't the whole check: before calling a phase done, also look at close-ups and low angles (about 30 cm off the ground), where flaws the reference view hides show up.
 - **A check a script can make belongs in the script**: when a rule or a lesson can be checked automatically, add the check to the tool that would break it (exporter, builder, gate), not only to the docs.
@@ -67,7 +67,7 @@ Full text of each row: [sensei/pipeline/rules.md](pipeline/rules.md#project-rule
 | **Textures** | By viewing distance: hero and close-up 4K, mid 2K, small or background 1K. |
 | **Review images** | Images that are only looked at (side-by-sides, overlays, crop sheets) are saved as **WebP, quality 90**; anything a check measures or a lock cites as the render (`<label>_render.png`, id masks, asset review sheets, Unreal check frames) stays PNG. The scripts do this on their own. ⚙ `review_image_format`. |
 | **Renderer** | Cycles for finals, EEVEE for previews and review renders. Cycles always on the GPU with the fast preset. Never run a Cycles final or a long render through the live MCP session: snapshot it and use the render queue. One Blender on the GPU at a time. |
-| **Reviews** | Stop and wait for the user at the reference image, the asset pass and the dressed scene. ⚙ `review_mode: never-stop` runs end to end but still sends renders at each point. |
+| **Reviews** | Stop and wait for the user at the grey layout, the asset pass and the lit scene (and at the reference image only when the agent generated or rendered it). ⚙ `review_mode: never-stop` runs end to end but still sends renders at each point. |
 | **Approval locks** | Each part (reference, camera, composition, each approved asset type, materials, dressing, lighting) is **locked** once it passes its gate. A locked part changes only when the user asks for that change, and a request unlocks only what it names. If the right fix needs a locked part, say so first; never compensate by changing something else. After any change, compare with the lock's evidence render and undo what drifted. Locks are recorded in `brief.md`. [Details](pipeline/PIPELINE.md#approval-locks). |
 | **Interiors** | Not handled (⚙ `interiors: skip`): insides of openable objects aren't textured or checked; keep them closed. |
 | **Coverage** | **Build what the reference shows, and only that** (⚙ `coverage: reference-only`), but **close the set**: plain structure continues out of frame and behind the camera so light, bounce, shadows and reflections stay right; no props outside the view. Unseen parts get real content only when the user asks (`reverse` / `full`), and then **geometry first, concept on top**: clay structure, a concept generated on the clay render, nothing new in `cam_reference`'s frame. [Details](pipeline/PIPELINE.md#7b-beyond-the-reference--coverage-reverse--full). |
@@ -88,16 +88,16 @@ Every environment lives in `environments/<env-id>/` (copy `sensei/templates/envi
 
 | # | Phase | What it produces | Skill(s) / tools |
 | --- | --- | --- | --- |
-| 0 | **Reference & brief** | `refs/reference.png`, `brief.md`. **User review.** | Marso `generate_image` |
+| 0 | **Reference & brief** | `refs/reference.png`, `brief.md`. **User review** only when the agent generated or rendered the image. | Marso `generate_image` |
 | 1 | **Base layout & reference camera** | Base structure at real scale in grey clay, `cam_reference`, first comparison, a provisional key light | `marso-blender-blockout` / `-asset`, `reference_compare.py` |
 | 2 | **Decompose** | `manifest.md`: every visible object, deduplicated into asset types, library checked first, a route per type | project + `marso` |
-| 2b | **Proxy blockout** | A correctly sized grey box per instance, matched to the reference before anything is built | `proxies.py`, `validate_placement.py` |
+| 2b | **Proxy blockout** | A correctly sized grey box per instance, matched to the reference before anything is built. **User review** (the grey layout). | `proxies.py`, `validate_placement.py` |
 | 3 | **Pilot** | One modelled and one generated asset taken all the way to lit, in place | all |
 | 4 | **Build assets** | Modelled assets (shape gate, UV atlas, review pack); generated assets (reference images and 3D jobs as batches, intake, repair). **User review** (= model approval before Retexture). | `marso-blender-reference`, `-asset`, `-uv`, `marso`, [generated-intake](pipeline/generated-intake.md) |
 | 5 | **Materials** | Retexture, Marso tileables, procedural shaders, masked fixes on generated textures | `marso-blender-texture` (its rules win) |
 | 6 | **Compose** (kits only, and kits only on the user's explicit request) | Kit assembled through connectors | `marso-blender-compose` |
-| 7 | **Dress** | Large assets, then smaller, then clutter, wear and decals. **User review.** | [dressing](pipeline/dressing.md) |
-| 8 | **Light to the reference** | Lighting iterated until the comparison matches; final renders | [lighting](pipeline/lighting.md) |
+| 7 | **Dress** | Large assets, then smaller, then clutter, wear and decals. | [dressing](pipeline/dressing.md) |
+| 8 | **Light to the reference** | Lighting iterated until the comparison matches. **User review** (the lit scene), then final renders | [lighting](pipeline/lighting.md) |
 | K | **Kit-first** (⚙ `goal: kit-first`, instead of 0–8) | Guide images and kit brief (**user review**) → schedule, contract, backlog → per round: masters (**user review**) → clay example, lit → UVs and look (**user review** of the example) → publish the kit → next round | `marso-make-kit` order; `marso-blender-kit`, `-compose`; `kit_check.py`, `publish_kit()` |
 | 9 | **Export to Unreal** | After the final Blender renders. Fixed order: trace → bake (Unreal closed) → export → defer heavy builds → **pilot** → bulk import → versioned parents once → instances/slots/level → finish heavy builds → light and match ([PIPELINE.md](pipeline/PIPELINE.md#unreal-pass-order-and-speed)) | project + `unreal-mcp` |
 
@@ -192,13 +192,13 @@ One line each. Function names, gate thresholds, fixes and the Unreal scripts: [s
 
 Full text: [rules.md](pipeline/rules.md#quality-gates).
 
-- **Reference (user):** the reference image and brief are agreed.
+- **Reference (user, only when the agent generated or rendered the image):** the reference image and brief are agreed. A picture the user brings is the target as is.
 - **Base layout:** the clay comparison from `cam_reference` matches the reference's composition, proportions and scale.
-- **Proxy blockout:** the box comparison matches, the proxies pass `validate_placement`, every asset type has target dimensions.
+- **Proxy blockout (user, the grey layout):** the box comparison matches, the proxies pass `validate_placement`, every asset type has target dimensions.
 - **Pilot:** one modelled and one generated asset look right lit in place before batch work.
 - **Asset pass (user):** modelled assets have the review pack (`finish_check` at `pass` or `partial`), the shape comparison and the UV report passing; generated assets a PBR + wireframe review and `uv_islands.gate()` passing. This is the model approval the Marso texture skill needs before Retexture.
-- **Dressed scene (user):** the comparison matches layout and density, `validate_placement` reports **0 unexplained issues**, the per-object check shows no unexplained mismatch, the manifest's counts agree with the scene, and the [review pass](pipeline/PIPELINE.md#review-pass) lists what was and wasn't checked.
-- **Lighting:** the comparison matches the reference's light direction, colour, contrast and exposure, and the per-object check passes ([lighting.md](pipeline/lighting.md)).
+- **Dressed scene:** the comparison matches layout and density, `validate_placement` reports **0 unexplained issues**, the per-object check shows no unexplained mismatch, the manifest's counts agree with the scene, and the [review pass](pipeline/PIPELINE.md#review-pass) lists what was and wasn't checked.
+- **Lighting (user, the lit scene, before the final renders and Unreal):** the comparison matches the reference's light direction, colour, contrast and exposure, and the per-object check passes ([lighting.md](pipeline/lighting.md)).
 - **Geometry (at every gate from the base layout on, and before any engine export):** `audit_normals.gate(modelled())`, `coplanar_check.gate()` (**0 exposed overlaps**), `material_class_check.gate()` (it also fails displaced tileables that open where two parts meet, and fins of faces hidden in a join: `tile_displacement.open_joins()` after any build or move; it also closes exposed arrises, `soften_edges()`) and `wood_grain_check.gate()` all pass, and a back-face-culled review shows no holes or flicker. A gate isn't passed while any of these checks hasn't run. **A check that checked nothing fails** (the gates raise on 0 objects). **Headless Blender jobs run with `--python-exit-code 1`, and launchers delete the old result file before starting**, so a crash never reads as a pass.
 - **Tileables:** every tileable's albedo passes `tileable_seam.seam_report()` (or was re-cut with `make_seamless()`).
 - **Kit-first** (instead of the reference, layout, proxy, dressed and lighting gates): guide set agreed (user); contract written and one connection measured; each round's masters pass the kit skill's checks, `kit_check.gate()` and the geometry gates and get model approval (user); the example uses kit parts only, with connection residuals in tolerance and `validate_placement` clean (user); `publish_kit()` ran.

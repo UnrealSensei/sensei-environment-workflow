@@ -85,13 +85,14 @@ Change one thing per iteration, and log each one in `log.md` (what was off → w
 **Fix problems where they are:**
 
 - **Never use lighting to hide a mistake.** Darkness, haze, depth of field, vignette or cropping must not cover a layout, model, placement or texture problem. If a flaw shows, fix the flaw. Use these effects only as far as the reference shows them.
-- **Materials are locked by now** (set at the dressed-scene review). If an object only matches with a material change, say so to the user (ask with `stop-all`; log and flag with `never-stop`); don't retune it quietly.
+- **Materials are locked by now** (set at the dressed-scene gate). If an object only matches with a material change, say so to the user (ask with `stop-all`; log and flag with `never-stop`); don't retune it quietly.
 - **Lights inside or behind objects** follow the object's [material class](PIPELINE.md#material-classes) (a light inside a translucent shade, an emitter around a bulb, a light outside glazing).
 - **Fix an overlit (or underlit) object at its light, not across the whole scene.** Move, resize, dim, aim or flag the light that hits it, or exclude the object from that light (light linking). Lowering the exposure or the key for the whole frame to calm one hot spot changes everything else that already matched.
 
 ## 4. Deliver
 
-- **Set the lighting lock** ([PIPELINE.md](PIPELINE.md#approval-locks)): the final comparison is its evidence render. From here on, asset or dressing fixes must not change the lights, exposure, look or grade unless the user asks.
+- **User review of the lit scene** first ([PIPELINE.md](PIPELINE.md) phase 8): send the lit comparison, the per-object sheet, close-ups and a low angle, and wait for approval (⚙ `review_mode`) before any final render or Unreal work.
+- **Set the lighting lock** on approval ([PIPELINE.md](PIPELINE.md#approval-locks)): the approved comparison is its evidence render. From here on, asset or dressing fixes must not change the lights, exposure, look or grade unless the user asks.
 - Final Cycles comparison: `renders/compare/final_*.png`, rendered as a background job (`save_render_snapshot("final")`, then `python sensei/scripts/render_queue.py <snapshot> --label final --mode compare --engine CYCLES --samples <n>`).
 - The final render from `cam_reference`, plus any extra cameras or lighting variants **only if the brief asks for them**: `renders/<env-id>_<camera>_v###.png`.
 - Record the lighting setup in `brief.md` (every source with its type, position/direction, colour, intensity; exposure; atmosphere if any; grade). The Unreal phase rebuilds its lighting from this and matches it to the final Blender render ([PIPELINE.md](PIPELINE.md) phase 9).
