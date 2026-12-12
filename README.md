@@ -30,7 +30,7 @@ The full guide is [`sensei/pipeline/PIPELINE.md`](sensei/pipeline/PIPELINE.md). 
 | *Optional:* **the [Marso](https://marso.app/plugins/blender) Blender add-on** and an account | Used when it's installed: image generation, image-to-3D, PBR textures, Retexture, the asset library (Marso credits). Without it the agent models every asset and makes the materials in Blender (untested so far). The agent never installs it for you. |
 | *Optional:* **the [Marso skills](https://github.com/mxr-software/marso-skills)**, installed in your agent's skills folder | The modelling, UV, texturing, kit and scene methods the workflow optionally builds on |
 | Python 3 with Pillow, Git and Git LFS | The helper scripts, and versioning large files |
-| *Optional:* Unreal Engine 5 | Phase 9, the Unreal export. If you use Marso, add the [Marso Unreal plugin](https://github.com/mxr-software/virtuoso-add-on-unreal-engine) to your Unreal project too. |
+| *Optional:* Unreal Engine 5 | Phase 9, the Unreal export. If you use Marso, add the [Marso Unreal plugin](https://marso.app/plugins/unreal) to your Unreal project too. |
 
 Step-by-step setup: [`sensei/pipeline/setup.md`](sensei/pipeline/setup.md). Marso is used only when it's installed (`use_marso: auto`), and AI 3D generation can be switched off (`use_3d_generation: off`); both are explained in [`sensei/pipeline/settings.md`](sensei/pipeline/settings.md).
 
