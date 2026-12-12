@@ -206,7 +206,7 @@ Full text: [rules.md](pipeline/rules.md#quality-gates).
 
 ## Repository hygiene
 
-- **The Marso skills and Marso's Unreal plugin are installed from upstream**, not kept in this repository ([sensei/pipeline/setup.md](pipeline/setup.md) explains how): the skills from [mxr-software/marso-skills](https://github.com/mxr-software/marso-skills), the plugin source from [mxr-software/virtuoso-add-on-unreal-engine](https://github.com/mxr-software/virtuoso-add-on-unreal-engine). Don't put project rules into them. Each Unreal project's `Plugins/Marso/` is built from the upstream plugin and may need local fixes for newer engine versions; the built `Binaries/` stay out of Git.
+- **The Marso skills and Marso's Unreal plugin are installed from upstream**, not kept in this repository ([sensei/pipeline/setup.md](pipeline/setup.md) explains how): the skills from [mxr-software/marso-skills](https://github.com/mxr-software/marso-skills), the plugin from [marso.app/plugins/unreal](https://marso.app/plugins/unreal). Don't put project rules into them. Each Unreal project's `Plugins/Marso/` is built from the upstream plugin and may need local fixes for newer engine versions; the built `Binaries/` stay out of Git.
 - If a Marso skill is wrong or has gaps, note it in `sensei/pipeline/marso-notes.md`. If a project rule contradicts a skill, the skill wins: fix the rule and add the row to `sensei/pipeline/marso-precedence.md`.
 - Keep API keys and account details out of every file. Enter credentials in the add-on UI only.
 - Large binaries (`.blend`, generated meshes, textures, renders, video) stay in `environments/*/` or `library/`; don't duplicate them elsewhere. Git LFS tracks them (`.gitattributes`); `.gitignore` excludes Blender backups, caches and local settings.

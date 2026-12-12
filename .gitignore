@@ -40,7 +40,7 @@ environments/*/UE*/Saved/
 environments/*/UE*/Binaries/
 
 # Marso Unreal plugin copies inside the Unreal projects: built output only
-# (source: https://github.com/mxr-software/virtuoso-add-on-unreal-engine)
+# (plugin: https://marso.app/plugins/unreal)
 environments/*/*/Plugins/*/Binaries/
 environments/*/*/Plugins/*/Intermediate/
 
